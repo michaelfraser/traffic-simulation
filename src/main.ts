@@ -20,14 +20,16 @@ declare global {
   }
 }
 
-// A helper function to ease debugging
-window.stopAnimation = function() {
-  if (animationFrameId) {
-    cancelAnimationFrame(animationFrameId);
-    animationFrameId = null;
-    console.log("Animation stopped.");
-  }
-};
+if (import.meta.env.DEV) {
+  // A helper function to ease debugging
+  window.stopAnimation = function () {
+    if (animationFrameId) {
+      cancelAnimationFrame(animationFrameId);
+      animationFrameId = null;
+      console.log("Animation stopped.");
+    }
+  };
+}
 
 const MAX_FRAMES: null | number = null;
 
