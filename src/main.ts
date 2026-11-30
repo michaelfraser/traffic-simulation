@@ -15,6 +15,7 @@ import { updateTrafficLights } from "./world/world";
 
 declare global {
   interface Window {
+    state: typeof state;
     stopAnimation: () => void;
   }
 }
@@ -67,6 +68,10 @@ document.addEventListener("DOMContentLoaded", () => {
   setupCanvas(state, mapState, mapConfig);
 
   state.cars = seedCars;
+
+  if (import.meta.env.DEV) {
+    window.state = state;
+  }
 
   try {
     animate(state, mapState, mapConfig);
