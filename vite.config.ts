@@ -6,7 +6,7 @@ export default defineConfig(({ command }) => ({
     port: 3000,
     open: true,
   },
-  base: command === "serve" ? "/" : "https://michaelfraser.github.io/traffic-simulation/",
+  base: command === "serve" ? "/" : "/traffic-simulation/",
   build: {
     target: "esnext",
     outDir: "dist",
