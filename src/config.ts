@@ -13,15 +13,15 @@ export interface MapConfig {
 
 export const mapConfig: MapConfig = {
   avenueWidth: 44,
-  bounds: { maxX: 8000, maxY: 8000, minX: 0, minY: 0 },
+  bounds: { maxX: -1, maxY: -1, minX: 0, minY: 0 },
   cols: 6,
   halfAve: 22,
   halfSt: 14,
   padding: 60,
   rows: 6,
   streetWidth: 28,
-  worldHeight: 1000,
-  worldWidth: 1000,
+  worldHeight: -1,
+  worldWidth: -1,
 };
 
 export const COLOURS = {
