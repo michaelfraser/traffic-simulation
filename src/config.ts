@@ -1,4 +1,5 @@
 export interface MapConfig {
+  avenueSpacing: number;
   avenueWidth: number;
   bounds: { maxX: number; maxY: number; minX: number; minY: number; };
   cols: number;
@@ -6,12 +7,14 @@ export interface MapConfig {
   halfSt: number;
   padding: number;
   rows: number;
+  streetSpacing: number;
   streetWidth: number;
   worldHeight: number;
   worldWidth: number;
 }
 
 export const mapConfig: MapConfig = {
+  avenueSpacing: 160,
   avenueWidth: 44,
   bounds: { maxX: -1, maxY: -1, minX: 0, minY: 0 },
   cols: 6,
@@ -19,6 +22,7 @@ export const mapConfig: MapConfig = {
   halfSt: 14,
   padding: 60,
   rows: 6,
+  streetSpacing: 160,
   streetWidth: 28,
   worldHeight: -1,
   worldWidth: -1,
