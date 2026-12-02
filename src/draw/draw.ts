@@ -10,8 +10,8 @@ let cacheMapCanvas: CanvasImageSource | null = null;
 
 export function cacheStaticMap(state: State, mapState: MapState, mapConfig: MapConfig): void {
   cacheMapCanvas = document.createElement("canvas");
-  cacheMapCanvas.width = mapState.canvas.width;
-  cacheMapCanvas.height = mapState.canvas.height;
+  cacheMapCanvas.width = mapConfig.worldWidth;
+  cacheMapCanvas.height = mapConfig.worldHeight;
 
   const staticCtx = cacheMapCanvas.getContext("2d");
   const originalCtx = mapState.ctx;
