@@ -38,7 +38,9 @@ export function initListeners(state: State, mapState: MapState, mapConfig: MapCo
 
     mapState.panX += (dx * dpr) / zoom;
     mapState.panY -= (dy * dpr) / zoom;
-    
+
+    clampPan(mapState, mapConfig);
+
     renderFrame(state, mapState, mapConfig);
   });
 
@@ -95,4 +97,25 @@ export function initListeners(state: State, mapState: MapState, mapConfig: MapCo
       resetView(state, mapState, mapConfig);
     });
   }
+}
+
+function clampPan(mapState: MapState, mapConfig: MapConfig): void {
+  const zoom = mapState.scale || 1;
+  const viewWidthInWorld = mapState.canvas.width / zoom;
+  const viewHeightInWorld = mapState.canvas.height / zoom;
+
+  const minWorldX = 0;
+  const minWorldY = 0;
+  const maxWorldX = mapConfig.worldWidth;
+  const maxWorldY = mapConfig.worldHeight;
+
+  // Keep part of the map inside the view port
+  const minPanX = -(maxWorldX - Math.min(viewWidthInWorld, maxWorldX - minWorldX) * 0.75);
+  const maxPanX = -(minWorldX - Math.min(viewWidthInWorld, maxWorldX - minWorldX) * 0.75);
+
+  const minPanY = -(maxWorldY - Math.min(viewHeightInWorld, maxWorldY - minWorldY) * 0.5);
+  const maxPanY = -(minWorldY - Math.min(viewHeightInWorld, maxWorldY - minWorldY) * 0.5);
+
+  mapState.panX = Math.min(Math.max(mapState.panX, minPanX), maxPanX);
+  mapState.panY = Math.min(Math.max(mapState.panY, minPanY), maxPanY);
 }
