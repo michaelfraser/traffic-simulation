@@ -59,7 +59,7 @@ function animate(state: State, mapState: MapState, mapConfig: MapConfig) {
 console.clear();
 
 document.addEventListener("DOMContentLoaded", () => {
-  const canvas = document.getElementById("gridCanvas");
+  const canvas = document.getElementById("grid-canvas");
   if (!(canvas instanceof HTMLCanvasElement)) {
     throw new Error("Canvas element not found or is not a valid HTMLCanvasElement.");
   }
