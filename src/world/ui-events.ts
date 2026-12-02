@@ -7,37 +7,51 @@ import { resetView, setupCanvas } from "../world/controls";
 let isDragging = false;
 let startX = 0;
 let startY = 0;
-let initialPanX = 0;
-let initialPanY = 0;
 
 export function initListeners(state: State, mapState: MapState, mapConfig: MapConfig): void {
+  mapState.canvas.style.touchAction = "none";
+
   window.addEventListener("resize", () => {
     setupCanvas(state, mapState, mapConfig);
   });
 
-  window.addEventListener("mousedown", (e) => {
+  mapState.canvas.addEventListener("pointerdown", (e) => {
     isDragging = true;
     startX = e.clientX;
     startY = e.clientY;
 
-    // Store where the pan was when the drag started
-    initialPanX = mapState.panX;
-    initialPanY = mapState.panY;
+    mapState.canvas.setPointerCapture(e.pointerId);
   });
 
-  window.addEventListener("mousemove", (e) => {
+  mapState.canvas.addEventListener("pointermove", (e) => {
     if (!isDragging) return;
 
-    mapState.panX = initialPanX + (e.clientX - startX);
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
 
-    mapState.panY = initialPanY - (e.clientY - startY);
+    startX = e.clientX;
+    startY = e.clientY;
 
+    const rect = mapState.canvas.getBoundingClientRect();
+    const dpr = rect.width > 0 ? mapState.canvas.width / rect.width : 1;
+    const zoom = mapState.scale || 1;
+
+    mapState.panX += (dx * dpr) / zoom;
+    mapState.panY -= (dy * dpr) / zoom;
+    
     renderFrame(state, mapState, mapConfig);
   });
 
-  window.addEventListener("mouseup", () => {
+  const stopDragging = (e: PointerEvent) => {
+    if (!isDragging) return;
     isDragging = false;
-  });
+    if (mapState.canvas.hasPointerCapture(e.pointerId)) {
+      mapState.canvas.releasePointerCapture(e.pointerId);
+    }
+  };
+
+  mapState.canvas.addEventListener("pointerup", stopDragging);
+  mapState.canvas.addEventListener("pointercancel", stopDragging);
 
   mapState.canvas.addEventListener(
     "wheel",
