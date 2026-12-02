@@ -4,6 +4,8 @@ import type { Intersection, State } from "../state";
 export const DEFAULT_LIGHT_DURATION = 300;
 
 export function setupGrid(state: State, mapConfig: MapConfig): void {
+  setupWorldDimensions(mapConfig);
+
   createRoads(state, mapConfig);
   createIntersections(state);
 
@@ -43,14 +45,6 @@ export function updateTrafficLights(state: State): void {
   });
 }
 
-function calculateSpacing(mapConfig: MapConfig) {
-  const usableWidth = mapConfig.worldWidth - mapConfig.padding * 2;
-  const usableHeight = mapConfig.worldHeight - mapConfig.padding * 2;
-  const avenueSpacing = mapConfig.cols > 1 ? usableWidth / (mapConfig.cols - 1) : 0;
-  const streetSpacing = mapConfig.rows > 1 ? usableHeight / (mapConfig.rows - 1) : 0;
-  return { avenueSpacing, streetSpacing };
-}
-
 function createIntersections(state: State): void {
   state.intersections = [];
 
@@ -80,8 +74,17 @@ function createRoadArray(rows: number, padding: number, spacing: number): Float3
 }
 
 function createRoads(state: State, mapConfig: MapConfig): void {
-  const { avenueSpacing, streetSpacing } = calculateSpacing(mapConfig);
+  state.avenuesX = createRoadArray(mapConfig.cols, mapConfig.padding, mapConfig.avenueSpacing);
+  state.streetsY = createRoadArray(mapConfig.rows, mapConfig.padding, mapConfig.streetSpacing);
+}
 
-  state.avenuesX = createRoadArray(mapConfig.cols, mapConfig.padding, avenueSpacing);
-  state.streetsY = createRoadArray(mapConfig.rows, mapConfig.padding, streetSpacing);
+function setupWorldDimensions(mapConfig: MapConfig) {
+  mapConfig.worldWidth =
+    mapConfig.cols * mapConfig.avenueWidth +
+    (mapConfig.cols - 1) * mapConfig.avenueSpacing +
+    mapConfig.padding * 2;
+  mapConfig.worldHeight =
+    mapConfig.rows * mapConfig.streetWidth +
+    (mapConfig.rows - 1) * mapConfig.streetSpacing +
+    mapConfig.padding * 2;
 }
