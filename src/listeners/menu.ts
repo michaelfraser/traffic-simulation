@@ -1,4 +1,11 @@
-import { animationFrameId, resetFrameCount, resumeStoredAnimation, setAnimationFrameId } from "../main";
+import {
+  animationFrameId,
+  resetFrameCount,
+  resumeStoredAnimation,
+  setAnimationFrameId,
+} from "../main";
+
+let isAnimationPaused = false;
 
 export function initMenuListeners() {
   const menuBtn = document.getElementById("btn-menu-toggle");
@@ -34,6 +41,24 @@ export function initMenuListeners() {
     ) {
       closeMenu();
     }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.code !== "Space" || e.repeat) {
+      return;
+    }
+
+    const target = e.target;
+    if (
+      target instanceof HTMLElement &&
+      (target.isContentEditable ||
+        ["BUTTON", "INPUT", "SELECT", "TEXTAREA"].includes(target.tagName))
+    ) {
+      return;
+    }
+
+    e.preventDefault();
+    toggleAnimation();
   });
 
   document.querySelectorAll<HTMLElement>(".menu-toggle-btn").forEach((btn) => {
@@ -83,15 +108,28 @@ function restartAnimation() {
     setAnimationFrameId(null);
   }
 
+  isAnimationPaused = false;
   resetFrameCount();
   resumeStoredAnimation();
-  console.log('Animation restarted.');
+  console.log("Animation restarted.");
 }
 
 function stopAnimation() {
   if (animationFrameId !== null) {
     cancelAnimationFrame(animationFrameId);
     setAnimationFrameId(null);
-    console.log("Animation stopped.");
+  }
+
+  isAnimationPaused = true;
+  console.log("Animation stopped.");
+}
+
+function toggleAnimation() {
+  if (isAnimationPaused) {
+    isAnimationPaused = false;
+    resumeStoredAnimation();
+    console.log("Animation resumed.");
+  } else {
+    stopAnimation();
   }
 }
