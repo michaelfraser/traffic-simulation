@@ -16,19 +16,26 @@ export function initMapControlListeners(
   const hideControlsBtn = document.getElementById("btn-hide-controls");
   const showControlsBtn = document.getElementById("btn-show-controls");
   const bottomRightPanel = document.getElementById("bottom-right-panel");
+  const STORAGE_KEY_CONTROLS_HIDDEN = "is_controls_hidden";
+  const isHidden = localStorage.getItem(STORAGE_KEY_CONTROLS_HIDDEN) === "true";
 
   if (!hideControlsBtn || !showControlsBtn || !bottomRightPanel) {
     throw new Error("Map control elements not found");
   }
 
+  bottomRightPanel.classList.toggle("hidden", isHidden);
+  showControlsBtn.classList.toggle("hidden", !isHidden);
+
   hideControlsBtn.addEventListener("click", () => {
     bottomRightPanel.classList.add("hidden");
     showControlsBtn.classList.remove("hidden");
+    localStorage.setItem(STORAGE_KEY_CONTROLS_HIDDEN, "true");
   });
 
   showControlsBtn.addEventListener("click", () => {
     bottomRightPanel.classList.remove("hidden");
     showControlsBtn.classList.add("hidden");
+    localStorage.setItem(STORAGE_KEY_CONTROLS_HIDDEN, "false");
   });
 
   mapState.canvas.style.touchAction = "none";
