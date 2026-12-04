@@ -8,7 +8,29 @@ let isDragging = false;
 let startX = 0;
 let startY = 0;
 
-export function initListeners(state: State, mapState: MapState, mapConfig: MapConfig): void {
+export function initMapControlListeners(
+  state: State,
+  mapState: MapState,
+  mapConfig: MapConfig
+): void {
+  const hideControlsBtn = document.getElementById("btn-hide-controls");
+  const showControlsBtn = document.getElementById("btn-show-controls");
+  const bottomRightPanel = document.getElementById("bottom-right-panel");
+
+  if (!hideControlsBtn || !showControlsBtn || !bottomRightPanel) {
+    throw new Error("Map control elements not found");
+  }
+
+  hideControlsBtn.addEventListener("click", () => {
+    bottomRightPanel.classList.add("hidden");
+    showControlsBtn.classList.remove("hidden");
+  });
+
+  showControlsBtn.addEventListener("click", () => {
+    bottomRightPanel.classList.remove("hidden");
+    showControlsBtn.classList.add("hidden");
+  });
+
   mapState.canvas.style.touchAction = "none";
 
   window.addEventListener("resize", () => {

@@ -19,7 +19,7 @@ Live Demo: [View the Interactive Simulation](https://michaelfraser.github.io/tra
 - **Real-Time Animation Loop:** Smooth, frame-by-frame vehicle movement and traffic signal transitions powered by `requestAnimationFrame`.
 - **Dynamic State Management:** Centralized `state`, `mapState`, and `mapConfig` objects to track signal timers, road layouts, and active vehicles.
 - **Street & Traffic Tracking:** Tracks individual vehicle positions and routes across specific street indices (`streetIndex`).
-- **Interactive Console Controls:** Exposes global helper functions (`stopAnimation()`) and state objects to the browser console for live inspection, testing, and debugging.
+- **Interactive Console Controls:** Exposes helper menu options `Stop Animation` and `Restart Animation` and state objects to the browser console for live inspection, testing, and debugging.
 
 ## Prerequisites
 
