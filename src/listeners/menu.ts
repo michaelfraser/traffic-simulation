@@ -43,23 +43,34 @@ export function initMenuListeners() {
     }
   });
 
-  document.addEventListener("keydown", (e) => {
-    if (e.code !== "Space" || e.repeat) {
-      return;
-    }
+  function isEditableOrInteractiveTarget(target: EventTarget | null): boolean {
+    if (!(target instanceof HTMLElement)) return false;
 
-    const target = e.target;
-    if (
-      target instanceof HTMLElement &&
-      (target.isContentEditable ||
-        ["BUTTON", "INPUT", "SELECT", "TEXTAREA"].includes(target.tagName))
-    ) {
-      return;
-    }
+    if (target.isContentEditable) return true;
+    if (["INPUT", "SELECT", "TEXTAREA"].includes(target.tagName)) return true;
 
+    return Boolean(
+      target.closest(
+        '[role="button"], [role="slider"], [role="checkbox"], [role="tab"], [role="menuitem"], [role="textbox"], [role="combobox"], [role="listbox"]'
+      )
+    );
+  }
+
+  function handleStopAnimationKeydown(e: KeyboardEvent): void {
+    if (e.repeat) return;
+
+    const isExactShiftSpace =
+      e.code === "Space" && e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey;
+
+    if (!isExactShiftSpace) return;
+    if (isEditableOrInteractiveTarget(e.target)) return;
+
+    console.log("Shift+Spacebar pressed, toggling animation.");
     e.preventDefault();
     toggleAnimation();
-  });
+  }
+
+  document.addEventListener("keydown", handleStopAnimationKeydown);
 
   document.querySelectorAll<HTMLElement>(".menu-toggle-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
