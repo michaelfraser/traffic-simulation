@@ -47,15 +47,18 @@
   </head>
   <body class="bg-zinc-950 text-zinc-100 h-screen w-screen relative font-sans">
     <!-- Menu -->
-    <div class="absolute top-6 right-6 z-20 flex flex-col items-end gap-2">
+    <div class="fixed top-6 right-6 z-20 flex flex-col items-end gap-2">
       <div class="hud-card p-1.5 rounded-xl shadow-2xl">
         <button
+          type="button"
           id="btn-menu-toggle"
           title="Menu"
+          aria-label="Toggle menu"
           aria-expanded="false"
-          class="w-10 h-10 right-6 rounded-lg bg-zinc-800 hover:bg-zinc-700 active:bg-zinc-600 text-zinc-100 flex items-center justify-center transition"
+          aria-controls="hamburger-dropdown"
+          class="w-10 h-10 rounded-lg bg-zinc-800 hover:bg-zinc-700 active:bg-zinc-600 text-zinc-100 flex items-center justify-center transition focus-visible:outline-2 focus-visible:outline-amber-400 focus-visible:outline-offset-2"
         >
-          <i id="menu-icon" class="fa-solid fa-bars"></i>
+          <i id="menu-icon" class="fa-solid fa-bars" aria-hidden="true"></i>
         </button>
       </div>
 
@@ -64,92 +67,92 @@
         id="hamburger-dropdown"
         class="hidden hud-card p-2 rounded-xl shadow-2xl min-w-[220px] flex flex-col gap-1.5"
       >
-        <div class="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+        <div class="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
           Simulation
         </div>
 
         <!-- Stop Animation -->
         <button
+          type="button"
           id="btn-stop-animation"
-          class="w-full px-3 py-2 rounded-lg bg-zinc-800/80 hover:bg-red-500/20 hover:text-red-400 hover:border-red-500/30 border border-transparent text-zinc-200 text-sm flex items-center gap-3 transition text-left"
+          class="w-full px-3 py-2 rounded-lg bg-zinc-800/80 hover:bg-red-500/20 hover:text-red-400 hover:border-red-500/30 border border-transparent text-zinc-200 text-sm flex items-center gap-3 transition text-left focus-visible:outline-2 focus-visible:outline-amber-400 focus-visible:outline-offset-2"
         >
-          <i class="fa-solid fa-stop w-4 text-center"></i>
+          <i class="fa-solid fa-stop w-4 text-center" aria-hidden="true"></i>
           <span>Stop Animation</span>
         </button>
 
         <!-- Restart Animation -->
         <button
+          type="button"
           id="btn-restart-animation"
-          class="w-full px-3 py-2 rounded-lg bg-zinc-800/80 hover:bg-emerald-500/20 hover:text-emerald-400 hover:border-emerald-500/30 border border-transparent text-zinc-200 text-sm flex items-center gap-3 transition text-left"
+          class="w-full px-3 py-2 rounded-lg bg-zinc-800/80 hover:bg-emerald-500/20 hover:text-emerald-400 hover:border-emerald-500/30 border border-transparent text-zinc-200 text-sm flex items-center gap-3 transition text-left focus-visible:outline-2 focus-visible:outline-amber-400 focus-visible:outline-offset-2"
         >
-          <i class="fa-solid fa-rotate-right w-4 text-center"></i>
+          <i class="fa-solid fa-rotate-right w-4 text-center" aria-hidden="true"></i>
           <span>Restart Animation</span>
         </button>
       </div>
     </div>
 
-<div id="bottom-right-controls" class="absolute bottom-6 right-6 z-20 flex flex-col items-end gap-2">
-      <!-- Reopen Button (shown when controls are hidden) -->
-      <button
-        id="btn-show-controls"
-        title="Show Controls"
-        aria-label="Show Controls"
-        class="hidden hud-card w-10 h-10 rounded-xl shadow-2xl text-zinc-100 hover:bg-zinc-800 flex items-center justify-center transition"
+    <!-- Controls -->
+    <div class="fixed top-6 right-20 z-21 flex flex-col items-end gap-2">
+      <div class="hud-card p-1.5 rounded-xl shadow-2xl">
+        <button
+          type="button"
+          id="btn-controls-toggle"
+          title="Controls"
+          aria-label="Toggle Controls"
+          aria-expanded="false"
+          aria-controls="bottom-right-panel"
+          class="w-10 h-10 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-100 flex items-center justify-center transition focus-visible:outline-2 focus-visible:outline-amber-400 focus-visible:outline-offset-2"
+        >
+          <i id="controls-icon" class="fa-solid" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <!-- Dropdown Panel -->
+      <div
+        id="controls-dropdown"
+        class="hud-card hidden p-2 rounded-xl shadow-2xl min-w-[220px] flex flex-col gap-1.5"
       >
-        <i class="fa-solid fa-sliders"></i>
-      </button>
-
-      <!-- Collapsible Controls Box -->
-      <div id="bottom-right-panel" class="hud-card p-2 rounded-xl shadow-2xl flex flex-col items-end gap-2">
-        <!-- Close / Hide Box Button -->
-        <div class="w-full flex justify-end">
-          <button
-            id="btn-hide-controls"
-            title="Hide Controls"
-            aria-label="Hide Controls"
-            class="w-7 h-7 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-zinc-400 hover:text-zinc-100 flex items-center justify-center transition text-xs"
-          >
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-        </div>
-
-        <!-- Hint Stack -->
-        <div class="w-full px-2 py-1.5 rounded-lg bg-zinc-900/60 border border-white/5 flex flex-col items-start gap-1.5 text-xs text-zinc-400 pointer-events-none whitespace-nowrap">
-          <!-- Drag to Pan -->
+        <div
+          class="w-full px-2 py-1.5 rounded-lg bg-zinc-900/60 border border-white/5 flex flex-col items-start gap-1.5 text-xs text-zinc-400 pointer-events-none whitespace-nowrap"
+        >
           <span class="flex items-center gap-1.5">
-            <i class="fa-solid fa-hand-pointer text-amber-400"></i> Drag to Pan
+            <i class="fa-solid fa-hand-pointer text-amber-400" aria-hidden="true"></i> Drag to Pan
           </span>
-          <!-- Scroll to Zoom -->
           <span class="flex items-center gap-1.5">
-            <i class="fa-solid fa-arrows-up-down text-amber-400"></i> Scroll to Zoom
+            <i class="fa-solid fa-arrows-up-down text-amber-400" aria-hidden="true"></i> Scroll to
+            Zoom
           </span>
         </div>
 
-        <!-- Zoom & Reset Controls -->
         <div class="w-full flex flex-col items-center gap-1.5">
-          <!-- Zoom In -->
           <button
+            type="button"
             id="btn-zoom-in"
             title="Zoom In"
-            class="w-10 h-10 rounded-lg bg-zinc-800 hover:bg-zinc-700 active:bg-zinc-600 text-zinc-100 flex items-center justify-center transition"
+            aria-label="Zoom In"
+            class="w-10 h-10 rounded-lg bg-zinc-800 hover:bg-zinc-700 active:bg-zinc-600 text-zinc-100 flex items-center justify-center transition focus-visible:outline-2 focus-visible:outline-amber-400 focus-visible:outline-offset-2"
           >
-            <i class="fa-solid fa-magnifying-glass-plus"></i>
+            <i class="fa-solid fa-magnifying-glass-plus" aria-hidden="true"></i>
           </button>
-          <!-- Zoom Out -->
           <button
+            type="button"
             id="btn-zoom-out"
             title="Zoom Out"
-            class="w-10 h-10 rounded-lg bg-zinc-800 hover:bg-zinc-700 active:bg-zinc-600 text-zinc-100 flex items-center justify-center transition"
+            aria-label="Zoom Out"
+            class="w-10 h-10 rounded-lg bg-zinc-800 hover:bg-zinc-700 active:bg-zinc-600 text-zinc-100 flex items-center justify-center transition focus-visible:outline-2 focus-visible:outline-amber-400 focus-visible:outline-offset-2"
           >
-            <i class="fa-solid fa-magnifying-glass-minus"></i>
+            <i class="fa-solid fa-magnifying-glass-minus" aria-hidden="true"></i>
           </button>
-          <!-- Reset View -->
           <button
+            type="button"
             id="btn-reset-view"
             title="Reset View & Center"
-            class="w-10 h-10 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-400 border border-amber-500/30 flex items-center justify-center transition mt-1"
+            aria-label="Reset View & Center"
+            class="w-10 h-10 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-400 border border-amber-500/30 flex items-center justify-center transition mt-1 focus-visible:outline-2 focus-visible:outline-amber-400 focus-visible:outline-offset-2"
           >
-            <i class="fa-solid fa-crosshairs"></i>
+            <i class="fa-solid fa-crosshairs" aria-hidden="true"></i>
           </button>
         </div>
       </div>
