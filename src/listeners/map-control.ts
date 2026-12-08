@@ -13,29 +13,57 @@ export function initMapControlListeners(
   mapState: MapState,
   mapConfig: MapConfig
 ): void {
-  const hideControlsBtn = document.getElementById("btn-hide-controls");
-  const showControlsBtn = document.getElementById("btn-show-controls");
-  const bottomRightPanel = document.getElementById("bottom-right-panel");
+  const controlsBtn = document.getElementById("btn-controls-toggle");
+  const controlsIcon = document.getElementById("controls-icon");
+  const dropdown = document.getElementById("controls-dropdown");
+
   const STORAGE_KEY_CONTROLS_HIDDEN = "is_controls_hidden";
   const isHidden = localStorage.getItem(STORAGE_KEY_CONTROLS_HIDDEN) === "true";
 
-  if (!hideControlsBtn || !showControlsBtn || !bottomRightPanel) {
+  if (!controlsBtn || !controlsIcon || !dropdown) {
     throw new Error("Map control elements not found");
   }
 
-  bottomRightPanel.classList.toggle("hidden", isHidden);
-  showControlsBtn.classList.toggle("hidden", !isHidden);
-
-  hideControlsBtn.addEventListener("click", () => {
-    bottomRightPanel.classList.add("hidden");
-    showControlsBtn.classList.remove("hidden");
+  const closeControls = () => {
+    dropdown.classList.add("hidden");
+    controlsBtn.setAttribute("aria-expanded", "false");
+    controlsIcon.classList.remove("fa-xmark");
+    controlsIcon.classList.add("fa-sliders");
     localStorage.setItem(STORAGE_KEY_CONTROLS_HIDDEN, "true");
+  };
+
+  if (isHidden) {
+    closeControls();
+  } else {
+    dropdown.classList.remove("hidden");
+    controlsBtn.setAttribute("aria-expanded", "true");
+    controlsIcon.classList.add("fa-xmark");
+    controlsIcon.classList.remove("fa-sliders");
+    localStorage.setItem(STORAGE_KEY_CONTROLS_HIDDEN, "false");
+  }
+
+  controlsBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+
+    const willBeVisible = !dropdown.classList.contains("hidden");
+
+    console.log("Controls dropdown will be visible:", willBeVisible);
+
+    dropdown.classList.toggle("hidden");
+    controlsIcon.classList.toggle("fa-sliders", willBeVisible);
+    controlsIcon.classList.toggle("fa-xmark", !willBeVisible);
+    controlsBtn.setAttribute("aria-expanded", willBeVisible ? "true" : "false");
+
+    localStorage.setItem(STORAGE_KEY_CONTROLS_HIDDEN, String(willBeVisible));
   });
 
-  showControlsBtn.addEventListener("click", () => {
-    bottomRightPanel.classList.remove("hidden");
-    showControlsBtn.classList.add("hidden");
-    localStorage.setItem(STORAGE_KEY_CONTROLS_HIDDEN, "false");
+  document.addEventListener("click", (e) => {
+    if (
+      !(e.target instanceof Node) ||
+      (!dropdown.contains(e.target) && !controlsBtn.contains(e.target))
+    ) {
+      closeControls();
+    }
   });
 
   mapState.canvas.style.touchAction = "none";
