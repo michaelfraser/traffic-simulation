@@ -1,11 +1,9 @@
 /// <reference types="vitest/config" />
 import { defineConfig } from "vite";
-import { ViteMinifyPlugin } from 'vite-plugin-minify'
+import { ViteMinifyPlugin } from "vite-plugin-minify";
 
 export default defineConfig(({ command }) => ({
-  plugins: [
-    ViteMinifyPlugin({})
-  ],  
+  plugins: [ViteMinifyPlugin({})],
   server: {
     port: 3000,
     open: true,
@@ -21,7 +19,15 @@ export default defineConfig(({ command }) => ({
     coverage: {
       provider: "v8",
       reporter: ["text", "json", "html"],
-      exclude: ["node_modules/", "tests/"],
+      include: ["src/**"],
+      exclude: ["node_modules/", "tests/", "src/main.ts", "src/listeners/**", "src/draw/**", ],
+      thresholds: {
+        perFile: true,
+        lines: 80,
+        functions: 80,
+        branches: 80,
+        statements: 80,
+      },
     },
   },
 }));
