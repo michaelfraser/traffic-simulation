@@ -3,11 +3,11 @@ import type { Car, State } from "../../src/state";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ANGLE } from "../../src/cars/spawn";
-import { isAvenueTrafficLightGreen } from "../../src/utils";
+import { isAvenueTrafficLightGreen } from "../../src/utils/utils";
 import { getUpcomingTrafficLightInfo } from "../../src/world/upcoming-traffic-light";
 import { mockCar as mockCarAlias } from "../cars/mocks";
 
-vi.mock("../../src/utils", () => ({
+vi.mock("../../src/utils/utils", () => ({
   isAvenueTrafficLightGreen: vi.fn(),
   isOnAvenue: vi.fn(),
   isTravellingEast: vi.fn(),

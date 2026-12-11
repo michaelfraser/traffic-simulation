@@ -3,7 +3,7 @@ import type { State } from "../../src/state";
 import { describe, expect, it } from "vitest";
 
 import { IntersectionNotFoundError } from "../../src/errors/errors";
-import { isAvenueTrafficLightGreen } from "../../src/utils";
+import { isAvenueTrafficLightGreen } from "../../src/utils/utils";
 
 describe("isAvenueTrafficLightGreen", () => {
   const state: State = {

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { getRandomAvenue, getRandomStreet } from "../src/utils";
+import { getRandomAvenue, getRandomStreet } from "../../src/utils/utils";
 
 describe("Utils", () => {
   it("should throw an error when avenue array is empty", () => {

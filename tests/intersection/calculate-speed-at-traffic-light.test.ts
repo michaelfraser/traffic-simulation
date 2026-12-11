@@ -8,12 +8,12 @@ import { ANGLE } from "../../src/cars/spawn";
 import { calculateSpeedAtTrafficLight } from "../../src/intersection/calculate-speed-at-traffic-light";
 import { isIntersectionExitGridLocked } from "../../src/intersection/is-exit-grid-locked";
 import { applyStopLineConstraint } from "../../src/intersection/stop-line-constraint";
-import { isOnAvenue, isTravellingEast } from "../../src/utils";
+import { isOnAvenue, isTravellingEast } from "../../src/utils/utils";
 import { getUpcomingTrafficLightInfo } from "../../src/world/upcoming-traffic-light";
 import { mockCar as mockCarAlias, mockMapConfig as mockMapConfigAlias, mockState as mockStateAlias } from "../cars/mocks";
 
 
-vi.mock("../../src/utils", () => ({
+vi.mock("../../src/utils/utils", () => ({
   isOnAvenue: vi.fn(),
   isTravellingEast: vi.fn(),
 }));
