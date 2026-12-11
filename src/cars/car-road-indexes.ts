@@ -1,24 +1,23 @@
 import type { MapConfig } from "../config";
 import type { State } from "../state";
 
+import { getRoadValue, normaliseDecrement, normaliseIncrement } from "../utils";
 import { ANGLE } from "./spawn";
 
 export function updateCarRoadIndexes(state: State, mapConfig: MapConfig) {
+  
   const cars = state.cars;
-
   const maxAvenueIndex = state.avenuesX.length - 1;
   const maxStreetIndex = state.streetsY.length - 1;
 
   for (const car of cars) {
-    const avenue = state.avenuesX[car.avenueIndex];
-    const street = state.streetsY[car.streetIndex];
 
-    if (avenue === undefined) {
-      throw new Error(`Invalid Avenue Index: ${car.avenueIndex.toString()}`);
+    if (car.turning.isTurning) {
+      continue;
     }
-    if (street === undefined) {
-      throw new Error(`Invalid Street Index: ${car.streetIndex.toString()}`);
-    }
+
+    const avenue = getRoadValue(state.avenuesX, car.avenueIndex);
+    const street = getRoadValue(state.streetsY, car.streetIndex);    
 
     switch (car.angle) {
       case ANGLE.east:
@@ -57,18 +56,4 @@ function isPassedUpcomingIntersection(
   } else {
     return value < nextIntersectionValue;
   }
-}
-
-function normaliseDecrement(value: number): number {
-  if (value <= 0) {
-    return 0;
-  }
-  return value - 1;
-}
-
-function normaliseIncrement(value: number, limit: number): number {
-  if (value >= limit) {
-    return limit;
-  }
-  return value + 1;
 }
