@@ -1,6 +1,5 @@
 import type { MapConfig } from "../config";
 import type { Car, State } from "../state";
-import type { UpcomingTrafficLight } from "../world/upcoming-traffic-light";
 
 import { ANGLE } from "../cars/spawn";
 import { isIntersectionExitGridLocked } from "../intersection/is-exit-grid-locked";
@@ -10,77 +9,36 @@ import { getUpcomingTrafficLightInfo } from "../world/upcoming-traffic-light";
 
 export function calculateSpeedAtTrafficLight(state: State, mapConfig: MapConfig, car: Car): number {
   const info = getUpcomingTrafficLightInfo(state, car);
+  const onAvenue = isOnAvenue(car.angle);
+  const isGreen = onAvenue ? info.isAvenueGreen : !info.isAvenueGreen;
+  const isPositiveDirection = onAvenue ? car.angle === ANGLE.north : isTravellingEast(info.streetIndex);
 
-  if (isOnAvenue(car.angle)) {
-    return avenueFunction(state, mapConfig, car, info);
-  } else {
-    return streetFunction(state, mapConfig, car, info);
-  }
+  const stopLinePos = getStopLinePos(
+    onAvenue ? state.streetsY : state.avenuesX,
+    onAvenue ? info.streetIndex : info.avenueIndex,
+    isPositiveDirection,
+    onAvenue ? mapConfig.halfSt : mapConfig.halfAve
+  );
+  
+  if (isGreen) {
+    // TODO update to include turning
+    return isIntersectionExitGridLocked(state, car) ? 0 : car.speed;
+  }  
+
+  return applyStopLineConstraint(car, onAvenue, stopLinePos);
 }
 
-function avenueFunction(
-  state: State,
-  mapConfig: MapConfig,
-  car: Car,
-  info: UpcomingTrafficLight
-): number {
-  const isGreenLight = info.isAvenueGreen;
-
-  if (isGreenLight) {
-    const exitGridLocked = isIntersectionExitGridLocked(state, car);
-
-    if (exitGridLocked) {
-      return 0;
-    } else {
-      return car.speed;
-    }
-  } else {
-    const stopLinePos = getStopLinePos(
-      state.streetsY,
-      info.streetIndex,
-      car.angle === ANGLE.north,
-      mapConfig.halfSt
-    );
-
-    return applyStopLineConstraint(car, true, stopLinePos);
-  }
-}
-
-function getStopLinePos(
+// TODO move to utils
+export function getStopLinePos(
   roads: Float32Array,
   roadIndex: number,
-  isPostiveDirection: boolean,
+  isPositiveDirection: boolean,
   halfRoadWidth: number
 ): number {
   const road = roads[roadIndex];
 
-  if (!road) throw new Error(`Invalid value [${roadIndex.toString()}]`);
+  const msg = `Invalid Road Index [${roadIndex.toString()}], isPositiveDirection: ${isPositiveDirection.toString()}`;
+  if (!road) throw new Error(msg);
 
-  return isPostiveDirection ? road - halfRoadWidth : road + halfRoadWidth;
-}
-
-function streetFunction(
-  state: State,
-  mapConfig: MapConfig,
-  car: Car,
-  info: UpcomingTrafficLight
-): number {
-  const isStreetGreenLight = !info.isAvenueGreen;
-
-  if (isStreetGreenLight) {
-    const exitGridLocked = isIntersectionExitGridLocked(state, car);
-    if (exitGridLocked) {
-      return 0;
-    } else {
-      return car.speed;
-    }
-  } else {
-    const stopLinePos = getStopLinePos(
-      state.avenuesX,
-      info.avenueIndex,
-      isTravellingEast(info.streetIndex),
-      mapConfig.halfAve
-    );
-    return applyStopLineConstraint(car, false, stopLinePos);
-  }
+  return isPositiveDirection ? road - halfRoadWidth : road + halfRoadWidth;
 }
