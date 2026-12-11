@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ANGLE } from "../../src/cars/spawn";
 import { isAvenueTrafficLightGreen } from "../../src/utils";
 import { getUpcomingTrafficLightInfo } from "../../src/world/upcoming-traffic-light";
+import { mockCar as mockCarAlias } from "../cars/mocks";
 
 vi.mock("../../src/utils", () => ({
   isAvenueTrafficLightGreen: vi.fn(),
@@ -30,80 +31,66 @@ describe("Traffic Light Info & Index Calculations", () => {
       lightTimer: 0,
       streetsY: new Float32Array(),
     };
-    mockCar = {
-      angle: ANGLE.east,
+    mockCar = {...mockCarAlias, avenueIndex:2, streetIndex:2 };
+  });
+
+  it("should handle EAST: return current indices, mutate avenueIndex++, and check light status", () => {
+    mockCar.angle = ANGLE.east;
+    vi.mocked(isAvenueTrafficLightGreen).mockReturnValue(true);
+
+    const result = getUpcomingTrafficLightInfo(mockState, mockCar);
+
+    // Postfix returns initial values (street: 2, avenue: 3)
+    expect(result).toEqual({
       avenueIndex: 2,
-      colour: "#000",
-      id: 1,
-      length: 8,
-      speed: 2,
+      isAvenueGreen: true,
       streetIndex: 2,
-      width: 4,
-      x: 0,
-      y: 0,
-    };
+    });
+    // Verifies no side-effect mutation on the car object
+    expect(mockCar.avenueIndex).toBe(2);
+    expect(mockCar.streetIndex).toBe(2);
+    expect(isAvenueTrafficLightGreen).toHaveBeenCalledWith(mockState, 2, 2);
   });
 
-  describe("getUpcomingTrafficLightInfo across different angles", () => {
-    it("should handle EAST: return current indices, mutate avenueIndex++, and check light status", () => {
-      mockCar.angle = ANGLE.east;
-      vi.mocked(isAvenueTrafficLightGreen).mockReturnValue(true);
+  it("should handle WEST: return current indices, mutate avenueIndex--, and check light status", () => {
+    mockCar.angle = ANGLE.west;
+    vi.mocked(isAvenueTrafficLightGreen).mockReturnValue(false);
 
-      const result = getUpcomingTrafficLightInfo(mockState, mockCar);
+    const result = getUpcomingTrafficLightInfo(mockState, mockCar);
 
-      // Postfix returns initial values (street: 2, avenue: 3)
-      expect(result).toEqual({
-        avenueIndex: 2,
-        isAvenueGreen: true,
-        streetIndex: 2,
-      });
-      // Verifies no side-effect mutation on the car object
-      expect(mockCar.avenueIndex).toBe(2);
-      expect(mockCar.streetIndex).toBe(2);
-      expect(isAvenueTrafficLightGreen).toHaveBeenCalledWith(mockState, 2, 2);
+    expect(result).toEqual({
+      avenueIndex: 2,
+      isAvenueGreen: false,
+      streetIndex: 2,
     });
-
-    it("should handle WEST: return current indices, mutate avenueIndex--, and check light status", () => {
-      mockCar.angle = ANGLE.west;
-      vi.mocked(isAvenueTrafficLightGreen).mockReturnValue(false);
-
-      const result = getUpcomingTrafficLightInfo(mockState, mockCar);
-
-      expect(result).toEqual({
-        avenueIndex: 2,
-        isAvenueGreen: false,
-        streetIndex: 2,
-      });
-      expect(isAvenueTrafficLightGreen).toHaveBeenCalledWith(mockState, 2, 2);
-    });
-
-    it("should handle NORTH: return current indices, mutate streetIndex--, and check light status", () => {
-      mockCar.angle = ANGLE.north;
-      vi.mocked(isAvenueTrafficLightGreen).mockReturnValue(true);
-
-      const result = getUpcomingTrafficLightInfo(mockState, mockCar);
-
-      expect(result).toEqual({
-        avenueIndex: 2,
-        isAvenueGreen: true,
-        streetIndex: 2,
-      });
-      expect(isAvenueTrafficLightGreen).toHaveBeenCalledWith(mockState, 2, 2);
-    });
-
-    it("should handle SOUTH: return current indices, mutate streetIndex++, and check light status", () => {
-      mockCar.angle = ANGLE.south;
-      vi.mocked(isAvenueTrafficLightGreen).mockReturnValue(false);
-
-      const result = getUpcomingTrafficLightInfo(mockState, mockCar);
-
-      expect(result).toEqual({
-        avenueIndex: 2,
-        isAvenueGreen: false,
-        streetIndex: 2,
-      });
-      expect(isAvenueTrafficLightGreen).toHaveBeenCalledWith(mockState, 2, 2);
-    });
+    expect(isAvenueTrafficLightGreen).toHaveBeenCalledWith(mockState, 2, 2);
   });
 
+  it("should handle NORTH: return current indices, mutate streetIndex--, and check light status", () => {
+    mockCar.angle = ANGLE.north;
+    vi.mocked(isAvenueTrafficLightGreen).mockReturnValue(true);
+
+    const result = getUpcomingTrafficLightInfo(mockState, mockCar);
+
+    expect(result).toEqual({
+      avenueIndex: 2,
+      isAvenueGreen: true,
+      streetIndex: 2,
+    });
+    expect(isAvenueTrafficLightGreen).toHaveBeenCalledWith(mockState, 2, 2);
+  });
+
+  it("should handle SOUTH: return current indices, mutate streetIndex++, and check light status", () => {
+    mockCar.angle = ANGLE.south;
+    vi.mocked(isAvenueTrafficLightGreen).mockReturnValue(false);
+
+    const result = getUpcomingTrafficLightInfo(mockState, mockCar);
+
+    expect(result).toEqual({
+      avenueIndex: 2,
+      isAvenueGreen: false,
+      streetIndex: 2,
+    });
+    expect(isAvenueTrafficLightGreen).toHaveBeenCalledWith(mockState, 2, 2);
+  });
 });
