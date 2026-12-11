@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { findIndexOfClosestRoad } from "../../src/cars/cars";
+import { findIndexOfClosestRoad } from "../../src/cars/find-index-of-closest-road";
 
 describe("Find index of closest road", () => {
   test.each([
