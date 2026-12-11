@@ -1,210 +1,127 @@
 import type { MapConfig } from "../../src/config";
-import type { State } from "../../src/state";
+import type { Car, State } from "../../src/state";
 
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { updateCarRoadIndexes } from "../../src/cars/car-road-indexes";
 import { ANGLE } from "../../src/cars/spawn";
+import {
+  mockCar as mockCarAlias,
+  mockMapConfig as mockMapConfigAlias,
+  mockState as mockStateAlias,
+} from "./mocks";
 
-describe("updateCarRoadIndexes", () => {
-  const mockMapConfig: MapConfig = {
-    avenueWidth: 20,
-    halfAve: 10,
-    halfSt: 10,
-    streetWidth: 20,
-  } as MapConfig;
+describe("Update car road indexes", () => {
+  let mockCar: Car;
+  let mockMapConfig: MapConfig;
+  let mockState: State;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+
+    mockCar = { ...mockCarAlias };
+    mockState = { ...mockStateAlias };
+    mockMapConfig = { ...mockMapConfigAlias };
+  });
 
   it("should throw an error when no avenue exists", () => {
-    const state: State = {
-      avenuesX: [],
-      cars: [{ angle: ANGLE.east, avenueIndex: 0, streetIndex: 0, x: 101, y: 100 }],
-      streetsY: [100, 200, 300],
-    } as unknown as State;
+    const state = { ...mockState, avenuesX: new Float32Array() };
+    state.cars = [mockCar];
 
     expect(() => {
       updateCarRoadIndexes(state, mockMapConfig);
-    }).toThrow("Invalid Avenue Index: 0");
+    }).toThrow("Invalid Road Index: 0");
   });
 
   it("should throw an error when no street exists", () => {
-    const state: State = {
-      avenuesX: [100, 200, 300],
-      cars: [{ angle: ANGLE.east, avenueIndex: 0, streetIndex: 0, x: 101, y: 100 }],
-      streetsY: [],
-    } as unknown as State;
+    const state = { ...mockState, streetsY: new Float32Array() };
+    state.cars = [mockCar];
 
     expect(() => {
       updateCarRoadIndexes(state, mockMapConfig);
-    }).toThrow("Invalid Street Index: 0");
+    }).toThrow("Invalid Road Index: 1");
   });
 
-  it("should throw an error when no street exists", () => {
-    const state: State = {
-      avenuesX: [100, 200, 300],
-      cars: [{ angle: 999, avenueIndex: 0, streetIndex: 0, x: 101, y: 100 }],
-      streetsY: [100, 200, 300],
-    } as unknown as State;
+  it("should throw an error when using an unsupported angle", () => {
+    const car = { ...mockCar, angle: 999 };
+    mockState.cars = [car];
 
     expect(() => {
-      updateCarRoadIndexes(state, mockMapConfig);
+      updateCarRoadIndexes(mockState, mockMapConfig);
     }).toThrow("Invalid Car Angle: 999");
   });
 
+  describe("updateCarRoadIndexes at the edge of the grid", () => {
+    const cases: {
+      car: Partial<Car>;
+      expected: { avenueIndex: number; streetIndex: number };
+      name: string;
+    }[] = [
+      {
+        car: { angle: ANGLE.north, avenueIndex: 0, streetIndex: 2, x: 100, y: 290 },
+        expected: { avenueIndex: 0, streetIndex: 2 },
+        name: "should not increment streetIndex when a car moving north has moved through the last intersection",
+      },
+      {
+        car: { angle: ANGLE.south, y: 60 },
+        expected: { avenueIndex: 0, streetIndex: 0 },
+        name: "should not decrement streetIndex when a car moving south has moved through the last intersection",
+      },
+      {
+        car: { angle: ANGLE.west, avenueIndex: 1, streetIndex: 0, x: 180, y: 100 },
+        expected: { avenueIndex: 0, streetIndex: 0 },
+        name: "should decrement avenueIndex when a car moving West passes the previous intersection",
+      },
+      {
+        car: { angle: ANGLE.west, avenueIndex: 1, streetIndex: 0, x: 210, y: 100 },
+        expected: { avenueIndex: 1, streetIndex: 0 },
+        name: "should not decrement avenueIndex when a car moving West does not pass through the intersection",
+      },
+      {
+        car: { angle: ANGLE.north, avenueIndex: 0, streetIndex: 0, x: 100, y: 91 },
+        expected: { avenueIndex: 0, streetIndex: 1 },
+        name: "should increment streetIndex when a car moving North passes the next intersection",
+      },
+      {
+        car: { angle: ANGLE.south, avenueIndex: 0, streetIndex: 2, x: 100, y: 190 },
+        expected: { avenueIndex: 0, streetIndex: 1 },
+        name: "should decrement streetIndex when a car moving South passes the next intersection",
+      },
+      {
+        car: { angle: ANGLE.south, avenueIndex: 0, streetIndex: 1, x: 100, y: 210 },
+        expected: { avenueIndex: 0, streetIndex: 1 },
+        name: "should not decrement streetIndex when a car moving South does not pass the next intersection",
+      },
 
-  it("should increment avenueIndex when a car moving East passes the next intersection", () => {
-    const state: State = {
-      avenuesX: [100, 200, 300],
-      cars: [{ angle: ANGLE.east, avenueIndex: 0, streetIndex: 0, x: 101, y: 100 }],
-      streetsY: [100, 200, 300],
-    } as unknown as State;
+      {
+        car: { angle: ANGLE.east, avenueIndex: 2, streetIndex: 0, x: 310, y: 100 },
+        expected: { avenueIndex: 2, streetIndex: 0 },
+        name: "should not increment avenueIndex when a car moving east has moved through the last intersection",
+      },
 
-    updateCarRoadIndexes(state, mockMapConfig);
+      {
+        car: { angle: ANGLE.west, avenueIndex: 0, streetIndex: 0, x: 90, y: 100 },
+        expected: { avenueIndex: 0, streetIndex: 0 },
+        name: "should not decrement avenueIndex when a car moving west has moved through the last intersection",
+      },
+      {
+        car: { angle: ANGLE.north, avenueIndex: 0, streetIndex: 2, x: 100, y: 290 },
+        expected: { avenueIndex: 0, streetIndex: 2 },
+        name: "should not increment streetIndex when a car moving north has moved through the last intersection",
+      },
+      {
+        car: { angle: ANGLE.south, y: 60 },
+        expected: { avenueIndex: 0, streetIndex: 0 },
+        name: "should not decrement streetIndex when a car moving south has moved through the last intersection",
+      },
+    ];
 
-    const car = state.cars[0]!;
-    expect(car.avenueIndex).toBe(1);
-    expect(car.streetIndex).toBe(0);
-  });
+    it.each(cases)("$name", ({ car, expected }) => {
+      mockState.cars = [{ ...mockCar, ...car }];
 
-  it("should NOT increment avenueIndex when a car moving East has not reached the threshold", () => {
-    const state: State = {
-      avenuesX: [100, 200, 300],
-      cars: [{ angle: ANGLE.east, avenueIndex: 0, streetIndex: 0, x: 80, y: 100 }],
-      streetsY: [100, 200, 300],
-    } as unknown as State;
+      updateCarRoadIndexes(mockState, mockMapConfig);
 
-    updateCarRoadIndexes(state, mockMapConfig);
-
-    expect(state.cars[0]!.avenueIndex).toBe(0);
-  });
-
-  it("should decrement avenueIndex when a car moving West passes the previous intersection", () => {
-    const state: State = {
-      avenuesX: [100, 200, 300],
-      cars: [{ angle: ANGLE.west, avenueIndex: 1, streetIndex: 0, x: 180, y: 100 }],
-      streetsY: [100, 200, 300],
-    } as unknown as State;
-
-    updateCarRoadIndexes(state, mockMapConfig);
-
-    const car = state.cars[0]!;
-
-    expect(car.avenueIndex).toBe(0);
-    expect(car.streetIndex).toBe(0);
-  });
-
-    it("should not decrement avenueIndex when a car moving West does not pass through the intersection", () => {
-    const state: State = {
-      avenuesX: [100, 200, 300],
-      cars: [{ angle: ANGLE.west, avenueIndex: 1, streetIndex: 0, x: 210, y: 100 }],
-      streetsY: [100, 200, 300],
-    } as unknown as State;
-
-    updateCarRoadIndexes(state, mockMapConfig);
-
-    const car = state.cars[0]!;
-
-    expect(car.avenueIndex).toBe(1);
-    expect(car.streetIndex).toBe(0);
-  });
-
-  it("should increment streetIndex when a car moving North passes the next intersection", () => {
-    const state: State = {
-      avenuesX: [100, 200, 300],
-      cars: [{ angle: ANGLE.north, avenueIndex: 0, streetIndex: 0, x: 100, y: 91 }],
-      streetsY: [100, 200, 300],
-    } as unknown as State;
-
-    updateCarRoadIndexes(state, mockMapConfig);
-
-    const car = state.cars[0]!;
-
-    expect(car.streetIndex).toBe(1);
-    expect(car.avenueIndex).toBe(0);
-  });
-
-  it("should decrement streetIndex when a car moving South passes the next intersection", () => {
-    const state: State = {
-      avenuesX: [100, 200, 300],
-      cars: [{ angle: ANGLE.south, avenueIndex: 0, streetIndex: 2, x: 100, y: 190 }],
-      streetsY: [100, 200, 300],
-    } as unknown as State;
-
-    updateCarRoadIndexes(state, mockMapConfig);
-
-    const car = state.cars[0]!;
-
-    expect(car.streetIndex).toBe(1);
-    expect(car.avenueIndex).toBe(0);
-  });
-
-it("should not decrement streetIndex when a car moving South passes the next intersection", () => {
-    const state: State = {
-      avenuesX: [100, 200, 300],
-      cars: [{ angle: ANGLE.south, avenueIndex: 0, streetIndex: 1, x: 100, y: 210 }],
-      streetsY: [100, 200, 300],
-    } as unknown as State;
-
-    updateCarRoadIndexes(state, mockMapConfig);
-
-    const car = state.cars[0]!;
-
-    expect(car.streetIndex).toBe(1);
-    expect(car.avenueIndex).toBe(0);
-  });  
-
-  it("should not increment avenueIndex when a car moving east has moved through the last intersection", () => {
-    const state: State = {
-      avenuesX: [100, 200, 300],
-      cars: [{ angle: ANGLE.east, avenueIndex: 2, streetIndex: 0, x: 310, y: 100 }],
-      streetsY: [100, 200, 300],
-    } as unknown as State;
-
-    updateCarRoadIndexes(state, mockMapConfig);
-
-    const car = state.cars[0]!;
-    expect(car.avenueIndex).toBe(2);
-    expect(car.streetIndex).toBe(0);
-  });
-
-  it("should not decrement avenueIndex when a car moving west has moved through the last intersection", () => {
-    const state: State = {
-      avenuesX: [100, 200, 300],
-      cars: [{ angle: ANGLE.west, avenueIndex: 0, streetIndex: 0, x: 90, y: 100 }],
-      streetsY: [100, 200, 300],
-    } as unknown as State;
-
-    updateCarRoadIndexes(state, mockMapConfig);
-
-    const car = state.cars[0]!;
-    expect(car.avenueIndex).toBe(0);
-    expect(car.streetIndex).toBe(0);
-  });
-
-  it("should not increment streetIndex when a car moving south has moved through the last intersection", () => {
-    const state: State = {
-      avenuesX: [100, 200, 300],
-      cars: [{ angle: ANGLE.north, avenueIndex: 0, streetIndex: 2, x: 100, y: 290 }],
-      streetsY: [100, 200, 300],
-    } as unknown as State;
-
-    updateCarRoadIndexes(state, mockMapConfig);
-
-    const car = state.cars[0]!;
-    expect(car.avenueIndex).toBe(0);
-    expect(car.streetIndex).toBe(2);
-  });
-
-  it("should not decrement streetIndex when a car moving south has moved through the last intersection", () => {
-    const state: State = {
-      avenuesX: [100, 200, 300],
-      cars: [{ angle: ANGLE.south, avenueIndex: 0, streetIndex: 0, x: 100, y: 90 }],
-      streetsY: [100, 200, 300],
-    } as unknown as State;
-
-    updateCarRoadIndexes(state, mockMapConfig);
-
-    const car = state.cars[0]!;
-    expect(car.avenueIndex).toBe(0);
-    expect(car.streetIndex).toBe(0);
+      expect(mockState.cars[0]).toMatchObject(expected);
+    });
   });
 });
