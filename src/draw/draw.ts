@@ -8,6 +8,13 @@ import { renderTrafficLights } from "./traffic-lights";
 
 let cacheMapCanvas: CanvasImageSource | null = null;
 
+interface CrosshairOptions {
+  color?: string;
+  gap?: number;
+  lineWidth?: number;
+  size?: number;
+}
+
 export function cacheStaticMap(state: State, mapState: MapState, mapConfig: MapConfig): void {
   cacheMapCanvas = document.createElement("canvas");
   cacheMapCanvas.width = mapConfig.worldWidth;
@@ -24,6 +31,44 @@ export function cacheStaticMap(state: State, mapState: MapState, mapConfig: MapC
   renderTrafficLights(state, mapState, mapConfig);
 
   mapState.ctx = originalCtx;
+}
+
+export function renderCrosshair(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  options: CrosshairOptions = {}
+): void {
+  const {
+    color = "#ffffff",
+    gap = 4,
+    lineWidth = 1.5,
+    size = 12,
+  } = options;
+
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = lineWidth;
+  ctx.beginPath();
+
+  // Left arm
+  ctx.moveTo(x - size, y);
+  ctx.lineTo(x - gap, y);
+
+  // Right arm
+  ctx.moveTo(x + gap, y);
+  ctx.lineTo(x + size, y);
+
+  // Top arm
+  ctx.moveTo(x, y - size);
+  ctx.lineTo(x, y - gap);
+
+  // Bottom arm
+  ctx.moveTo(x, y + gap);
+  ctx.lineTo(x, y + size);
+
+  ctx.stroke();
+  ctx.restore();
 }
 
 export function renderFrame(state: State, mapState: MapState, mapConfig: MapConfig): void {
@@ -46,7 +91,7 @@ export function renderFrame(state: State, mapState: MapState, mapConfig: MapConf
   renderTrafficLightBulbs(state, mapState, mapConfig);
   renderCars(state, mapState);
 
-  // renderIntersectionCrossHair(state, mapState, mapConfig)
+  // renderCrosshair(mapState.ctx, 42, 206);
 
   ctx.restore();
 }
