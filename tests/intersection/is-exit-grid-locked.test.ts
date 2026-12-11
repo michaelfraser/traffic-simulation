@@ -2,8 +2,8 @@ import type { Car, State } from "../../src/state";
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ANGLE } from "../../src/cars/spawn";
 import { isIntersectionExitGridLocked } from "../../src/intersection/is-exit-grid-locked";
+import { mockCar as mockCarAlias } from "../cars/mocks";
 
 describe("isIntersectionExitGridLocked", () => {
   let mockState: State;
@@ -19,18 +19,7 @@ describe("isIntersectionExitGridLocked", () => {
       lightTimer: 0,
       streetsY: new Float32Array(),
     };
-    mockCar = {
-      angle: ANGLE.east, // 0 degrees -> targetX = 50, targetY = 0
-      avenueIndex: 2,
-      colour: "#000",
-      id: 1,
-      length: 8,
-      speed: 2,
-      streetIndex: 2,
-      width: 4,
-      x: 0,
-      y: 0,
-    };
+    mockCar = { ...mockCarAlias, x: 0, y: 0 };
   });
 
   it("should return false when there are no other cars with State", () => {
@@ -86,15 +75,14 @@ describe("isIntersectionExitGridLocked", () => {
 
   it("should skip itself when evaluating state.cars", () => {
     // Place mockCar at its own target position (50, 0) with a stopped speed
-    mockCar.x = 50;
-    mockCar.y = 0;
-    mockCar.speed = 0;
-    mockState.cars = [mockCar];
+    const car = { ...mockCar, speed: 0, x: 50 };
 
-    const isLocked = isIntersectionExitGridLocked(mockState, mockCar);
+    mockState.cars = [car];
+
+    const isLocked = isIntersectionExitGridLocked(mockState, car);
     expect(isLocked).toBe(false);
   });
-
-  // TODO Add test case which covers when there are stopped cars in the intersection
   
+  // TODO Add test case which covers when there are stopped cars in the intersection
+
 });
