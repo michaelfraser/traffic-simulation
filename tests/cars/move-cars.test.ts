@@ -4,7 +4,7 @@ import type { Car, State } from "../../src/state";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { applyFollowingCarConstraint } from "../../src/cars/apply-following-car-constraint";
-import { moveCars } from "../../src/cars/cars";
+import { moveCars } from "../../src/cars/move-cars";
 import { ANGLE } from "../../src/cars/spawn";
 import { calculateSpeedAtTrafficLight } from "../../src/intersection/calculate-speed-at-traffic-light";
 import {
