@@ -1,6 +1,19 @@
-import { ANGLE, type Road } from "./cars/spawn";
-import { IntersectionNotFoundError } from "./errors/errors";
-import { type State, TurningDirection } from "./state";
+import type { AngleValue, Road } from "../cars/spawn";
+import type { State } from "../state";
+
+import { ANGLE } from "../cars/spawn";
+import { IntersectionNotFoundError } from "../errors/errors";
+import { TurningDirection } from "../state";
+
+export function getNewAngle(
+  turningDirection: TurningDirection,
+  currentOrientation: AngleValue
+): AngleValue {
+  const delta = turningDirection === TurningDirection.LEFT ? 90 : -90;
+
+  // +360 keeps the result non-negative before applying the mod ulo
+  return (currentOrientation + delta + 360) % 360 as AngleValue;
+}
 
 export function getRandomAvenue(avenues: Float32Array): Road {
   return getRandomRoad(avenues);
@@ -29,13 +42,13 @@ export function isAvenueTrafficLightGreen(state: State, avenueIndex: number, str
 
   throw new IntersectionNotFoundError(avenueIndex, streetIndex);
 }
-
 export function isOnAvenue(angle: number): boolean {
   return angle === ANGLE.north || angle === ANGLE.south;
 }
 export function isTravellingEast(index: number): boolean {
   return (index + 1) % 2 === 0;
 }
+
 export function normaliseDecrement(value: number): number {
   if (value <= 0) {
     return 0;
@@ -49,6 +62,7 @@ export function normaliseIncrement(value: number, limit: number): number {
   }
   return value + 1;
 }
+
 
 function getRandomRoad(roads: Float32Array): Road {
   const randomIndex = Math.floor(Math.random() * roads.length);
