@@ -1,6 +1,6 @@
 import type { Car } from "../state";
 
-import { isOnAvenue } from "../utils";
+import { isOnAvenue } from "../utils/utils";
 import { ANGLE } from "./spawn";
 
 export interface CarAhead {

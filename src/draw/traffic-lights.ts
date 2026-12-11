@@ -2,7 +2,7 @@ import type { MapConfig } from "../config";
 import type { MapState, State } from "../state";
 
 import { COLOURS } from "../config";
-import { isTravellingEast } from "../utils";
+import { isTravellingEast } from "../utils/utils";
 
 const LIGHT_WIDTH = 10;
 const LIGHT_HEIGHT = 22;

@@ -1,7 +1,7 @@
 import type { MapConfig } from "../config";
 import type { State } from "../state";
 
-import { getRoadValue, normaliseDecrement, normaliseIncrement } from "../utils";
+import { getRoadValue, normaliseDecrement, normaliseIncrement } from "../utils/utils";
 import { ANGLE } from "./spawn";
 
 export function updateCarRoadIndexes(state: State, mapConfig: MapConfig) {

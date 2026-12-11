@@ -1,6 +1,6 @@
 import type { Car, State } from "../state";
 
-import { isAvenueTrafficLightGreen } from "../utils";
+import { isAvenueTrafficLightGreen } from "../utils/utils";
 
 export interface UpcomingTrafficLight {
   avenueIndex: number;

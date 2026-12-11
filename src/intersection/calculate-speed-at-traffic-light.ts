@@ -4,7 +4,7 @@ import type { Car, State } from "../state";
 import { ANGLE } from "../cars/spawn";
 import { isIntersectionExitGridLocked } from "../intersection/is-exit-grid-locked";
 import { applyStopLineConstraint } from "../intersection/stop-line-constraint";
-import { isOnAvenue, isTravellingEast } from "../utils";
+import { isOnAvenue, isTravellingEast } from "../utils/utils";
 import { getUpcomingTrafficLightInfo } from "../world/upcoming-traffic-light";
 
 export function calculateSpeedAtTrafficLight(state: State, mapConfig: MapConfig, car: Car): number {
