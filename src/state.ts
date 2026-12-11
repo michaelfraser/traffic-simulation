@@ -30,7 +30,7 @@ export interface Intersection {
   duration: number;
   isAvenueGreen: boolean;
   timer: number;
-  turningPoints: TurningPoints;
+  turningPoints?: TurningPoints;
   x: number;
   y: number;
 }
