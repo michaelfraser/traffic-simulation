@@ -17,69 +17,53 @@ export interface NextRoad {
   Find the car infront which is on the same road.
 */  
 export function findCarAhead(cars: Car[], car: Car): CarAhead | undefined {
-  const laneTolerance = 5; // Lateral pixel tolerance to confirm same lane
+  const laneTolerance = 5;
   const nextRoad = getNextRoadIndexes(car);
   const isAvenue = isOnAvenue(car.angle);
-  let carInFront: Car | undefined = undefined;
+
+  const direction = isAvenue
+    ? (car.angle === ANGLE.north ? 1 : -1)
+    : (car.angle === ANGLE.east ? 1 : -1);
+
+  let carInFront: Car | undefined;
   let minGap = Infinity;
-  let isSameLane: boolean;
 
-  for (const potentialCar of cars) {
-    if (canSkipPotentialCar(car, potentialCar, nextRoad)) continue;
+  for (const other of cars) {
+    if (canSkipOtherCar(car, other, nextRoad)) continue;
 
-    let gap = -1;
+    const axisPosition = isAvenue ? car.x - other.x : car.y - other.y;
+    if (Math.abs(axisPosition) >= laneTolerance) continue;
 
-    if (isAvenue) {
-      isSameLane = Math.abs(car.x - potentialCar.x) < laneTolerance;
-      if (isSameLane) {
-        gap =
-          car.angle === ANGLE.north
-            ? potentialCar.y - car.y - car.length
-            : car.y - potentialCar.y - car.length;
-      }
-    } else {
-      const isEastBound = car.angle === ANGLE.east;
-      isSameLane = Math.abs(car.y - potentialCar.y) < laneTolerance;
-      if (isSameLane) {
-        if (isEastBound) {
-          if (potentialCar.x < car.x) {
-            continue;
-          }
-          gap = potentialCar.x - car.x;
-        } else {
-          if (potentialCar.x > car.x) {
-            continue;
-          }
-          gap = potentialCar.x - car.x;
-        }
+    const along = isAvenue ? other.y - car.y : other.x - car.x;
+    const distAhead = along * direction;      // positive = in front
+    if (distAhead < 0) continue;        // behind us
 
-        gap = Math.abs(gap) - car.length;
-      }
-    }
-
-    if (isSameLane && gap >= -2 && gap < minGap) {
+    const gap = distAhead - car.length;
+    if (gap >= -2 && gap < minGap) {
       minGap = gap;
-      carInFront = potentialCar;
+      carInFront = other;
     }
   }
+
   return carInFront ? { car: carInFront, gap: minGap } : undefined;
 }
-function canSkipPotentialCar(car: Car, potentialCar: Car, nextRoad: NextRoad): boolean {
 
-  if (car.angle !== potentialCar.angle) return true;
+function canSkipOtherCar(car: Car, other: Car, nextRoad: NextRoad): boolean {
 
-  if (car.id === potentialCar.id) return true;
+  if (car.angle !== other.angle) return true;
+
+  if (car.id === other.id) return true;
 
   if (
-    car.avenueIndex === potentialCar.avenueIndex &&
-    car.streetIndex === potentialCar.streetIndex
+    car.avenueIndex === other.avenueIndex &&
+    car.streetIndex === other.streetIndex
   ) {
     return false;
   }
 
   if (
-    potentialCar.avenueIndex === nextRoad.avenueIndex &&
-    potentialCar.streetIndex === nextRoad.streetIndex
+    other.avenueIndex === nextRoad.avenueIndex &&
+    other.streetIndex === nextRoad.streetIndex
   ) {
     return false;
   }
@@ -87,7 +71,7 @@ function canSkipPotentialCar(car: Car, potentialCar: Car, nextRoad: NextRoad): b
   return false;
 }
 /*
-  Get the index for the next section of road in the direction the car is travelling
+  Get the indexes for the next section of road in the direction the car is travelling
 */
 function getNextRoadIndexes(car: Car): NextRoad {
   switch (car.angle) {
@@ -100,6 +84,6 @@ function getNextRoadIndexes(car: Car): NextRoad {
     case ANGLE.west:
       return { avenueIndex: car.avenueIndex - 1, streetIndex: car.streetIndex };
     default:
-      throw new Error(`Invalid car angle: ${car.angle.toString()}`);
+      throw new Error(`Invalid car angle: ${String(car.angle)}`);
   }
 }
