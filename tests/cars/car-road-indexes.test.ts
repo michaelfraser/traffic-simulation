@@ -4,7 +4,7 @@ import type { Car, State } from "../../src/state";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { updateCarRoadIndexes } from "../../src/cars/car-road-indexes";
-import { ANGLE } from "../../src/cars/spawn";
+import { ANGLE, type AngleValue } from "../../src/cars/spawn";
 import {
   mockCar as mockCarAlias,
   mockMapConfig as mockMapConfigAlias,
@@ -43,7 +43,7 @@ describe("Update car road indexes", () => {
   });
 
   it("should throw an error when using an unsupported angle", () => {
-    const car = { ...mockCar, angle: 999 };
+    const car = { ...mockCar, angle: 999 as AngleValue };
     mockState.cars = [car];
 
     expect(() => {
@@ -58,61 +58,61 @@ describe("Update car road indexes", () => {
       name: string;
     }[] = [
       {
-        car: { angle: ANGLE.north, avenueIndex: 0, streetIndex: 2, x: 100, y: 290 },
+        car: { angle: ANGLE.north, avenueIndex: 0, streetIndex: 2, x: 100, y: 320 },
         expected: { avenueIndex: 0, streetIndex: 2 },
-        name: "should not increment streetIndex when a car moving north has moved through the last intersection",
+        name: "should not increment streetIndex when a car moving north has moved passed the last intersection",
       },
       {
         car: { angle: ANGLE.south, y: 60 },
         expected: { avenueIndex: 0, streetIndex: 0 },
-        name: "should not decrement streetIndex when a car moving south has moved through the last intersection",
+        name: "should not decrement streetIndex when a car moving south has moved passed the last intersection",
       },
       {
-        car: { angle: ANGLE.west, avenueIndex: 1, streetIndex: 0, x: 180, y: 100 },
+        car: { angle: ANGLE.west, avenueIndex: 1, streetIndex: 0, x: 179, y: 100 },
         expected: { avenueIndex: 0, streetIndex: 0 },
-        name: "should decrement avenueIndex when a car moving West passes the previous intersection",
+        name: "should decrement avenueIndex when a car moving West passes the intersection",
       },
       {
-        car: { angle: ANGLE.west, avenueIndex: 1, streetIndex: 0, x: 210, y: 100 },
+        car: { angle: ANGLE.west, avenueIndex: 1, streetIndex: 0, x: 200, y: 100 },
         expected: { avenueIndex: 1, streetIndex: 0 },
-        name: "should not decrement avenueIndex when a car moving West does not pass through the intersection",
+        name: "should not decrement avenueIndex when a car moving West is within the intersection",
       },
       {
-        car: { angle: ANGLE.north, avenueIndex: 0, streetIndex: 0, x: 100, y: 91 },
+        car: { angle: ANGLE.north, avenueIndex: 0, streetIndex: 0, x: 100, y: 111 },
         expected: { avenueIndex: 0, streetIndex: 1 },
-        name: "should increment streetIndex when a car moving North passes the next intersection",
+        name: "should increment streetIndex when a car moving North passes the intersection",
       },
       {
         car: { angle: ANGLE.south, avenueIndex: 0, streetIndex: 2, x: 100, y: 190 },
         expected: { avenueIndex: 0, streetIndex: 1 },
-        name: "should decrement streetIndex when a car moving South passes the next intersection",
+        name: "should decrement streetIndex when a car moving South passes the intersection",
       },
       {
         car: { angle: ANGLE.south, avenueIndex: 0, streetIndex: 1, x: 100, y: 210 },
         expected: { avenueIndex: 0, streetIndex: 1 },
-        name: "should not decrement streetIndex when a car moving South does not pass the next intersection",
+        name: "should not decrement streetIndex when a car moving South is within the intersection",
       },
 
       {
         car: { angle: ANGLE.east, avenueIndex: 2, streetIndex: 0, x: 310, y: 100 },
         expected: { avenueIndex: 2, streetIndex: 0 },
-        name: "should not increment avenueIndex when a car moving east has moved through the last intersection",
+        name: "should not increment avenueIndex when a car moving east has passed the last intersection",
       },
 
       {
         car: { angle: ANGLE.west, avenueIndex: 0, streetIndex: 0, x: 90, y: 100 },
         expected: { avenueIndex: 0, streetIndex: 0 },
-        name: "should not decrement avenueIndex when a car moving west has moved through the last intersection",
+        name: "should not decrement avenueIndex when a car moving west has moved passed the last intersection",
       },
       {
         car: { angle: ANGLE.north, avenueIndex: 0, streetIndex: 2, x: 100, y: 290 },
         expected: { avenueIndex: 0, streetIndex: 2 },
-        name: "should not increment streetIndex when a car moving north has moved through the last intersection",
+        name: "should not increment streetIndex when a car moving north has moved passed the last intersection",
       },
       {
         car: { angle: ANGLE.south, y: 60 },
         expected: { avenueIndex: 0, streetIndex: 0 },
-        name: "should not decrement streetIndex when a car moving south has moved through the last intersection",
+        name: "should not decrement streetIndex when a car moving south has moved passed the last intersection",
       },
     ];
 
