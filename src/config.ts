@@ -31,7 +31,7 @@ export const mapConfig: MapConfig = {
 export const COLOURS = {
   asphalt: "#111215",
   background: "#1c1d21",
-  dashLines: "#d97706",
+  dashLines: "rgba(255, 255, 255, 0.25)",
   headlights: "#fef08a",
   laneLines: "rgba(255, 255, 255, 0.25)",
   lightGreen: "#22c55e",

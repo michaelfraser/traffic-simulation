@@ -16,15 +16,15 @@ function drawAvenueMarkings(state: State, mapState: MapState): void {
   const ctx = mapState.ctx;
 
   ctx.strokeStyle = COLOURS.dashLines;
-  ctx.lineWidth = 2 / mapState.scale;
+  ctx.lineWidth = 1 / mapState.scale;
   ctx.setLineDash([]);
 
   ctx.beginPath();
   state.avenuesX.forEach((x) => {
-    ctx.moveTo(x - 2, -5000);
-    ctx.lineTo(x - 2, 5000);
-    ctx.moveTo(x + 2, -5000);
-    ctx.lineTo(x + 2, 5000);
+    ctx.moveTo(x - 1, -5000);
+    ctx.lineTo(x - 1, 5000);
+    ctx.moveTo(x + 1, -5000);
+    ctx.lineTo(x + 1, 5000);
   });
   ctx.stroke();
 
