@@ -1,123 +1,208 @@
 import type { MapConfig } from "../config";
 import type { State } from "../state";
 
-import { getRandomAvenue, getRandomStreet, isTravellingEast } from "../utils";
+import { getRandomRoad, isTravellingEast } from "../utils/utils";
 
 export interface Road {
-  index: number,
-  value: number
+  index: number;
+  value: number;
 }
+
+type Axis = "avenue" | "street";
+type Car = State["cars"][number];
+type GridIndices = Pick<SpawnProps, "avenueIndex" | "streetIndex">;
+type SpawnProps = Pick<
+  Car,
+  "angle" | "avenueIndex" | "colour" | "destination" | "streetIndex" | "x" | "y"
+>;
 
 export const ANGLE = {
   east: 0,
   north: 90,
   south: 270,
   west: 180,
-};
+} as const;
+
+export type AngleValue = (typeof ANGLE)[keyof typeof ANGLE];
+type Direction = keyof typeof ANGLE;
+
+const ANGLE_VALUES: readonly number[] = Object.values(ANGLE);
+
+export function isAngleValue(angle: number): angle is AngleValue {
+  return ANGLE_VALUES.includes(angle);
+}
 
 const CAR_SPECS = {
   length: 8,
   speed: 2,
   width: 4,
-};
+} as const;
 
-const CAR_COLOURS = {
-  blue: "#3b82f6",
-  green: "#10b981",
-  red: "#ef4444",
-  yellow: "#f59e0b",
+const RED = "#ef4444";
+const BLUE = "#3b82f6";
+const GREEN = "#10b981";
+const AMBER = "#f59e0b";
+
+const DIRECTION_COLOURS: Record<Direction, string> = {
+  east: RED,
+  north: BLUE,
+  south: GREEN,
+  west: AMBER,
 };
 
 const SPAWN_INTERVAL = 8;
-const MAX_CARS = 400;
+const MAX_CARS = 300;
 const NUMBER_OF_CARS_TO_SPAWN = 10;
 
-let spawnTimer = 8;
+/** How many random positions to try before giving up on a single car. */
+const MAX_SPAWN_ATTEMPTS = 5;
+/** Minimum centre-to-centre distance (on both axes) between a new car and any existing one. */
+const MIN_SPAWN_GAP = CAR_SPECS.length;
 
-// Test Helper
-export function __testResetSpawnTimer(value = 8): void {
+/** Offset of a car from the middle of its half of an avenue, picking one of two sub-lanes. */
+const AVENUE_SUB_LANE_OFFSET = CAR_SPECS.width;
+
+const DEFAULT_DESTINATION: GridIndices = { avenueIndex: 5, streetIndex: 5 };
+
+// Starts at SPAWN_INTERVAL so the very first call to `spawnCars` spawns immediately.
+let spawnTimer = SPAWN_INTERVAL;
+let nextCarId = 0;
+
+interface AxisSpec {
+  /** Map extent in the direction of travel. */
+  alongRange: (mapConfig: MapConfig) => [min: number, max: number];
+  /** How many roads of the *other* type cross this one (used for the edge index). */
+  crossCount: (state: State) => number;
+  directions: { backward: Direction; forward: Direction };
+  /** `roadIndex` is ignored by axes whose direction is random rather than per-road. */
+  isForward: (roadIndex: number) => boolean;
+  /** Offset from the road centre, perpendicular to travel. */
+  laneOffset: (forward: boolean, mapConfig: MapConfig) => number;
+  pickRoad: (state: State) => Road;
+  toGrid: (roadIndex: number, crossIndex: number) => GridIndices;
+  toXY: (along: number, across: number) => { x: number; y: number };
+}
+
+export function __testResetCarId(value = 0): void {
+  nextCarId = value;
+}
+
+export function __testResetSpawnTimer(value = SPAWN_INTERVAL): void {
   spawnTimer = value;
 }
+
+const AXES: Record<Axis, AxisSpec> = {
+  avenue: {
+    alongRange: ({ bounds }) => [bounds.minY, bounds.maxY],
+    crossCount: (state) => state.streetsY.length,
+    directions: { backward: "south", forward: "north" },
+    isForward: (_roadIndex) => isRandomChoice(),
+    laneOffset: (forward, { avenueWidth }) => {
+      const magnitude = avenueWidth / 4 + pick(-AVENUE_SUB_LANE_OFFSET, AVENUE_SUB_LANE_OFFSET);
+      return forward ? magnitude : -magnitude;
+    },
+    pickRoad: (state) => getRandomRoad(state.avenuesX),
+    toGrid: (road, cross) => ({ avenueIndex: road, streetIndex: cross }),
+    toXY: (along, across) => ({ x: across, y: along }),
+  },
+  street: {
+    alongRange: ({ bounds }) => [bounds.minX, bounds.maxX],
+    crossCount: (state) => state.avenuesX.length,
+    directions: { backward: "west", forward: "east" },
+    isForward: (roadIndex) => isTravellingEast(roadIndex),
+    // Each direction gets its own lane. Swap the signs if the lanes
+    // end up on the wrong side for your y-axis orientation.
+    laneOffset: (_forward, { halfSt }) => pick(-halfSt / 2, halfSt / 2),
+    pickRoad: (state) => getRandomRoad(state.streetsY),
+    toGrid: (road, cross) => ({ avenueIndex: cross, streetIndex: road }),
+    toXY: (along, across) => ({ x: along, y: across }),
+  },
+};
 
 export function spawnCars(
   state: State,
   mapConfig: MapConfig,
-  numberOfCars: number = NUMBER_OF_CARS_TO_SPAWN,
+  numberOfCars: number = NUMBER_OF_CARS_TO_SPAWN
 ): void {
   spawnTimer++;
   if (spawnTimer < SPAWN_INTERVAL) return;
   spawnTimer = 0;
 
-  if (guardAgainstOverpopulation(state)) {
-    return;
-  }
+  const capacity = Math.max(0, MAX_CARS - state.cars.length);
+  const count = Math.min(numberOfCars, capacity);
 
-  for (let i = 0; i < numberOfCars; i++) {
-    spawnNewCar(state, mapConfig);
+  for (let i = 0; i < count; i++) {
+    const car = trySpawnCar(state, mapConfig);
+    if (car) state.cars.push(car);
   }
 }
 
-function getAvenueSpawnProps(state: State, mapConfig: MapConfig) {
-  const { bounds } = mapConfig;
-  const { index: avenueIndex, value: avenueX } = getRandomAvenue(state.avenuesX);
-  const goingNorth = isRandomChoice();
-  const ave = mapConfig.avenueWidth / 4;
-  const carWidth = 4;
-
-  let laneOffset = isRandomChoice() ? ave - carWidth : ave + carWidth;
-
-  if (!goingNorth) {
-    laneOffset = -1 * laneOffset;
-  }
-
+function createCar(spawnProps: SpawnProps): Car {
   return {
-    angle: goingNorth ? ANGLE.north : ANGLE.south,
-    avenueIndex: avenueIndex,
-    colour: goingNorth ? CAR_COLOURS.blue : CAR_COLOURS.green,
-    streetIndex: goingNorth ? 0 : state.streetsY.length - 1,
-    x: goingNorth ? avenueX + laneOffset : avenueX + laneOffset,
-    y: goingNorth ? bounds.minY : bounds.maxY,
+    id: nextCarId++,
+    turning: {
+      isDecisionMade: false,
+      isTurning: false,
+      turnProgressAngle: 0,
+    },
+    ...spawnProps,
+    ...CAR_SPECS,
   };
 }
 
-function getCarId(): number {
-  return Math.random() * 1000000;
+function edgeIndex(atStart: boolean, length: number): number {
+  return atStart ? 0 : length - 1;
 }
 
-function getStreetSpawnProps(state: State, mapConfig: MapConfig) {
-  const { bounds, halfSt } = mapConfig;
-  const { index, value: streetY } = getRandomStreet(state.streetsY);
-  const isEastbound = isTravellingEast(index);
-  const laneOffset = halfSt * (isRandomChoice() ? -0.5 : 0.5);
+function getSpawnProps(axis: Axis, state: State, mapConfig: MapConfig): SpawnProps {
+  const spec = AXES[axis];
+
+  const road = spec.pickRoad(state);
+  const forward = spec.isForward(road.index);
+  const direction = forward ? spec.directions.forward : spec.directions.backward;
+
+  const [min, max] = spec.alongRange(mapConfig);
+  const crossIndex = edgeIndex(forward, spec.crossCount(state));
 
   return {
-    angle: isEastbound ? ANGLE.east : ANGLE.west,
-    avenueIndex: isEastbound ? 0 : state.avenuesX.length - 1,
-    colour: isEastbound ? CAR_COLOURS.red : CAR_COLOURS.yellow,
-    streetIndex: index,
-    x: isEastbound ? bounds.minX : bounds.maxX,
-    y: streetY + laneOffset,
+    angle: ANGLE[direction],
+    colour: DIRECTION_COLOURS[direction],
+    destination: pickDestination(),
+    ...spec.toGrid(road.index, crossIndex),
+    ...spec.toXY(forward ? min : max, road.value + spec.laneOffset(forward, mapConfig)),
   };
-}
-
-function guardAgainstOverpopulation(state: State): boolean {
-  return state.cars.length > MAX_CARS;
 }
 
 function isRandomChoice(): boolean {
   return Math.random() < 0.5;
 }
 
-function spawnNewCar(state: State, mapConfig: MapConfig): void {
-  const spawnOnAvenue = isRandomChoice();
+function overlapsExistingCar(cars: readonly Car[], x: number, y: number): boolean {
+  return cars.some(
+    (car) => Math.abs(car.x - x) < MIN_SPAWN_GAP && Math.abs(car.y - y) < MIN_SPAWN_GAP
+  );
+}
 
-  const spawnProps = spawnOnAvenue
-    ? getAvenueSpawnProps(state, mapConfig)
-    : getStreetSpawnProps(state, mapConfig);
+function pick<T>(a: T, b: T): T {
+  return isRandomChoice() ? a : b;
+}
 
-  state.cars.push({
-    id: getCarId(),
-    ...spawnProps,
-    ...CAR_SPECS,
-  });
+function pickDestination(): GridIndices {
+  return {
+    avenueIndex: DEFAULT_DESTINATION.avenueIndex,
+    streetIndex: DEFAULT_DESTINATION.streetIndex,
+  };
+}
+
+function trySpawnCar(state: State, mapConfig: MapConfig): Car | null {
+  for (let attempt = 0; attempt < MAX_SPAWN_ATTEMPTS; attempt++) {
+    const axis = pick<Axis>("avenue", "street");
+    const props = getSpawnProps(axis, state, mapConfig);
+
+    if (overlapsExistingCar(state.cars, props.x, props.y)) {
+      continue;
+    } 
+    return createCar(props);
+  }
+  return null;
 }

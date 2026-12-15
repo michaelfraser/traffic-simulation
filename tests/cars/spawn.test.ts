@@ -1,167 +1,135 @@
 import type { MapConfig } from "../../src/config";
-import type { Car, State } from "../../src/state";
+import type { State } from "../../src/state";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { __testResetSpawnTimer, ANGLE, spawnCars } from "../../src/cars/spawn";
+import { mockCar, mockMapConfig as mockMapConfigAlias, mockState as mockStateAlias } from "./mocks";
 
-describe("Car Spawning Module", () => {
+interface SpawnCase {
+  colour: string;
+  direction: keyof typeof ANGLE;
+  expected: (config: MapConfig) => Record<string, unknown>;
+  randoms: number[];
+}
+
+const AVENUE = { value: 200 };
+const CAR_WIDTH = 4;
+
+const avenueLane = (config: MapConfig) => config.avenueWidth / 4; // random 0.1 => first lane option
+const streetLane = (config: MapConfig) => config.halfSt / 2; // random 0.9 => second lane option
+
+const cases: SpawnCase[] = [
+    {
+    colour: "#3b82f6",
+    direction: "north",
+    expected: (config) => ({
+      avenueIndex: 1,
+      streetIndex: 0,
+      x: AVENUE.value + avenueLane(config) - CAR_WIDTH,
+      y: config.bounds.minY,
+    }),
+    randoms: [0.1, 0.4, 0.1, 0.2], // pick=avenue, avenueIndex=1, forward=false, pick lane=one
+  },
+  {
+    colour: "#3b82f6",
+    direction: "north",
+    expected: (config) => ({
+      avenueIndex: 1,
+      streetIndex: 0,
+      x: AVENUE.value + avenueLane(config) + CAR_WIDTH,
+      y: config.bounds.minY,
+    }),
+    randoms: [0.1, 0.4, 0.1, 0.6], // pick=avenue, avenueIndex=1, forward=false, pick lane=two
+  },
+  {
+    colour: "#10b981",
+    direction: "south",
+    expected: (config) => ({
+      avenueIndex: 1,
+      streetIndex: 2,
+      x: AVENUE.value - avenueLane(config) - CAR_WIDTH,
+      y: config.bounds.maxY,
+    }),
+    randoms: [0.1, 0.4, 0.6, 0.6], // pick=avenue, avenueIndex=1, forward=true, pick lane=two
+  },
+  {
+    colour: "#ef4444",
+    direction: "east",
+    expected: (config) => ({
+      avenueIndex: 0,
+      streetIndex: 1,
+      x: config.bounds.minX,
+      y: 200 + streetLane(config),
+    }),
+    randoms: [0.9, 0.4, 0.6], // pick=street, streetIndex=1, pick lane=upper
+  },
+  {
+    colour: "#f59e0b",
+    direction: "west",
+    expected: (config) => ({
+      avenueIndex: 2,
+      streetIndex: 0,
+      x: config.bounds.maxX,
+      y: 100 - streetLane(config),
+    }),
+    randoms: [0.9, 0.1, 0.3], // pick=street, streetIndex=0, pick lane=lower
+  },
+];
+
+describe("spawnCars", () => {
   let mockState: State;
   let mockMapConfig: MapConfig;
 
   beforeEach(() => {
-    vi.restoreAllMocks();
-
-    __testResetSpawnTimer();
-
-    mockState = {
-      avenuesX: [100, 200, 300],
-      cars: [],
-      streetsY: [150, 250, 350],
-    } as unknown as State;
-
-    mockMapConfig = {
-      bounds: {
-        maxX: 500,
-        maxY: 500,
-        minX: 0,
-        minY: 0,
-      },
-      halfAve: 20,
-      halfSt: 20,
-    } as unknown as MapConfig;
+    vi.clearAllMocks();
+    mockMapConfig = { ...mockMapConfigAlias };
+    mockState = { ...mockStateAlias, cars: [] };
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
   });
+  it("should respect spawn timer throttling and skip spawning when timer is below interval", () => {
+    __testResetSpawnTimer();
 
-  describe("Timer Throttling & Overpopulation Guard", () => {
-    it("should respect spawn timer throttling and skip spawning when timer is below interval", () => {
-      // 1st call: spawnTimer starts at 8 -> increments to 9 (>= 8), spawns cars, resets timer to 0
-      vi.spyOn(Math, "random").mockReturnValue(0.1);
-      spawnCars(mockState, mockMapConfig, 2);
-      expect(mockState.cars.length).toBe(2);
-
-      // 2nd call immediately: spawnTimer is 0 -> increments to 1 (< 8), skips spawn
-      spawnCars(mockState, mockMapConfig, 2);
-      expect(mockState.cars.length).toBe(2);
-    });
-
-    it("should trigger overpopulation warning and skip spawning if MAX_CARS is exceeded", () => {
-      // Force state to exceed MAX_CARS (400)
-      mockState.cars = Array.from(
-        { length: 401 },
-        () =>
-          ({
-            angle: ANGLE.east,
-
-            avenueIndex: 0,
-            colour: "#ef4444",
-            streetIndex: 0,
-            y: 240,
-          }) as Car
-      );
-      
-      // 1st call: timer passes (8 -> 9), but overpopulation guard catches it
-      spawnCars(mockState, mockMapConfig, 5);
-
-      expect(mockState.cars.length).toBe(401);
-    });
+    // 1st call: spawnTimer starts at 8 -> increments to 9 (>= 8), spawns cars, resets timer to 0
+    spawnCars(mockState, mockMapConfig, 1);
+    expect(mockState.cars.length).toBe(1);
+    
+    // 2nd call immediately: spawnTimer is 0 -> increments to 1 (< 8), skips spawn
+    spawnCars(mockState, mockMapConfig, 1);
+    expect(mockState.cars.length).toBe(1);
   });
 
-  describe("Car Generation Properties", () => {
-    it("should correctly spawn an Avenue car traveling North", () => {
-      let callSeq = 0;
-      vi.spyOn(Math, "random").mockImplementation(() => {
-        callSeq++;
-        if (callSeq === 1) return 0.1; // spawnOnAvenue = true
-        if (callSeq === 2) return 0.1; // getRandomRoad index
-        if (callSeq === 3) return 0.6; // goingNorth = false
-        return 0.5;
-      });
+  it("should trigger overpopulation warning and skip spawning if MAX_CARS is exceeded", () => {
+    __testResetSpawnTimer();
 
-      // Advance timer past threshold
-      spawnCars(mockState, mockMapConfig, 1);
+    mockState.cars = Array.from({ length: 400 }, () => mockCar);
 
-      expect(mockState.cars.length).toBe(1);
-      const car = mockState.cars[0]!;
-      expect(car.angle).toBe(ANGLE.south);
-      expect(car.colour).toBe("#10b981");
-      expect(car.avenueIndex).toBe(0);
-      expect(car.streetIndex).toBe(2);
-      expect(car.length).toBe(8);
-      expect(car.width).toBe(4);
-      expect(car.speed).toBe(2);
-    });
-    it("should correctly spawn an Avenue car traveling South", () => {
-      let callSeq = 0;
-      vi.spyOn(Math, "random").mockImplementation(() => {
-        callSeq++;
-        if (callSeq === 1) return 0.1; // spawnOnAvenue = true
-        if (callSeq === 2) return 0.1; // getRandomRoad index (picks avenuesX[0] = 100)
-        if (callSeq === 3) return 0.1; // goingSouth = true
-        return 0.5;
-      });
+    spawnCars(mockState, mockMapConfig, 1);
 
-      // Advance timer past threshold
-      spawnCars(mockState, mockMapConfig, 1);
+    expect(mockState.cars.length).toBe(400);
+  });
 
-      expect(mockState.cars.length).toBe(1);
-      const car = mockState.cars[0]!;
-      expect(car.angle).toBe(ANGLE.north);
-      expect(car.colour).toBe("#3b82f6");
-      expect(car.avenueIndex).toBe(0);
-      expect(car.streetIndex).toBe(0);
-      expect(car.length).toBe(8);
-      expect(car.width).toBe(4);
-      expect(car.speed).toBe(2);
-    });
-    it("should correctly spawn a Street car traveling West (odd street index)", () => {
-      let callSeq = 0;
-      vi.spyOn(Math, "random").mockImplementation(() => {
-        callSeq++;
-        if (callSeq === 1) return 0.9; // spawnOnAvenue = false
-        if (callSeq === 2) return 0.0; // getRandomRoad index -> index 0
-        if (callSeq === 3) return 0.2; // isEastbound
-        if (callSeq === 4) return 0.2; // Laneoffset
-        return 0.5;
-      });
+  it.each(cases)("spawns a $direction car", ({ colour, direction, expected, randoms }) => {
+    const random = vi.spyOn(Math, "random");
+    randoms.forEach((value) => random.mockReturnValueOnce(value));
 
-      spawnCars(mockState, mockMapConfig, 1);
+    __testResetSpawnTimer();
+    spawnCars(mockState, mockMapConfig, 1);
 
-      expect(mockState.cars.length).toBe(1);
-      const car = mockState.cars[0]!;
-
-      expect(car.angle).toBe(ANGLE.west);
-      expect(car.colour).toBe("#f59e0b");
-      expect(car.streetIndex).toBe(0);
-      expect(car.avenueIndex).toBe(2);
-      expect(car.y).toBe(140);
-    });
-
-    it("should correctly spawn a Street car traveling East (even street index)", () => {
-      let callSeq = 0;
-      vi.spyOn(Math, "random").mockImplementation(() => {
-        callSeq++;
-        if (callSeq === 1) return 0.9; // spawnOnAvenue = false
-        if (callSeq === 2) return 0.4; // getRandomRoad index -> index 1
-        if (callSeq === 3) return 0.7; // LaneOffSet
-
-        return 0.5;
-      });
-
-      spawnCars(mockState, mockMapConfig, 1);
-
-      expect(mockState.cars.length).toBe(1);
-      const car = mockState.cars[0]!;
-
-      expect(car).toBeDefined();
-      expect(car.streetIndex).toBe(1);
-      expect(car.avenueIndex).toBe(0);
-      expect(car.angle).toBe(ANGLE.east);
-      expect(car.colour).toBe("#ef4444");
-      expect(car.y).toBe(260);
+    expect(mockState.cars).toHaveLength(1);
+    expect(typeof mockState.cars[0]?.id).toBe("number");
+    expect(mockState.cars[0]).toMatchObject({
+      angle: ANGLE[direction],
+      colour,
+      destination: { avenueIndex: 5, streetIndex: 5 },
+      length: 8,
+      speed: 2,
+      turning: { isDecisionMade: false, isTurning: false, turnProgressAngle: 0 },
+      width: CAR_WIDTH,
+      ...expected(mockMapConfig),
     });
   });
 });
