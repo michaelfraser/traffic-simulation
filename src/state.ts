@@ -72,7 +72,7 @@ export interface Turning {
   turnProgressAngle: number;
 }
 
-export type TurningPoints = Partial<Record<TurningDirection, AngleAxisPositionMap>>;
+export type TurningPoints = Partial<Record<TurningDirection, AngleMap>>;
 
 type AngleAxisPositionMap = Partial<Record<AngleValue, AxisPosition>>;
 
