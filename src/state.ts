@@ -1,12 +1,19 @@
 // TODO:  Move types into a new file strucutre
 
+import type { AngleValue } from "./cars/spawn";
+
 export enum TurningDirection {
   LEFT = "LEFT",
   RIGHT = "RIGHT",
 }
 
+export interface AxisPosition {
+  position: number;
+}
+export type AxisPositions = Record<"stopline" | "turnzone", AngleAxisPositionMap>;
+
 export interface Car {
-  angle: number;
+  angle: AngleValue;
   avenueIndex: number;
   colour: string;
   destination: { avenueIndex: number; streetIndex: number };
@@ -19,6 +26,7 @@ export interface Car {
   x: number;
   y: number;
 }
+
 export interface Coordinate {
   x: number;
   y: number;
@@ -29,11 +37,14 @@ export interface Intersection {
   // centrePoint: Coordinate;
   duration: number;
   isAvenueGreen: boolean;
+  stopLine: AngleAxisPositionMap;
   timer: number;
-  turningPoints?: TurningPoints;
+  turningPoints: TurningPoints;
+  turnZone: AngleAxisPositionMap;
   x: number;
   y: number;
 }
+
 
 export interface MapState {
   canvas: HTMLCanvasElement;
@@ -55,14 +66,15 @@ export interface State {
 export interface Turning {
   center?: { x: number; y: number };
   direction?: TurningDirection;
-  end?: { x: number; y: number };
   isDecisionMade: boolean;
   isTurning: boolean;
   radius?: number;
   turnProgressAngle: number;
 }
 
-export type TurningPoints = Partial<Record<TurningDirection, AngleMap>>;
+export type TurningPoints = Partial<Record<TurningDirection, AngleAxisPositionMap>>;
+
+type AngleAxisPositionMap = Partial<Record<AngleValue, AxisPosition>>;
 
 type AngleMap = Partial<Record<number, Coordinate>>;
 
