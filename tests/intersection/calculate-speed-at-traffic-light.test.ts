@@ -10,8 +10,7 @@ import { isIntersectionExitGridLocked } from "../../src/intersection/is-exit-gri
 import { applyStopLineConstraint } from "../../src/intersection/stop-line-constraint";
 import { isOnAvenue, isTravellingEast } from "../../src/utils/utils";
 import { getUpcomingTrafficLightInfo } from "../../src/world/upcoming-traffic-light";
-import { mockCar as mockCarAlias, mockMapConfig as mockMapConfigAlias, mockState as mockStateAlias } from "../cars/mocks";
-
+import { mockCar as mockCarAlias, mockIntersections, mockMapConfig as mockMapConfigAlias, mockState as mockStateAlias } from "../cars/mocks";
 
 vi.mock("../../src/utils/utils", () => ({
   isOnAvenue: vi.fn(),
@@ -38,7 +37,7 @@ describe("calculateTrafficLightSpeed", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    mockState = { ...mockStateAlias }
+    mockState = { ...mockStateAlias, intersections: mockIntersections }
     mockCar = { ... mockCarAlias }
     mockMapConfig = { ...mockMapConfigAlias }
     mockUpcomingTrafficLight = {
@@ -48,7 +47,7 @@ describe("calculateTrafficLightSpeed", () => {
     };
   });
 
-  describe("Avenue NORTH", () => {
+  describe("Avenue North", () => {
     beforeEach(() => {
       mockCar.angle = ANGLE.north;
       vi.mocked(isOnAvenue).mockReturnValue(true);
@@ -56,12 +55,12 @@ describe("calculateTrafficLightSpeed", () => {
 
     it("should not handle a red light that has invalid streets", () => {
       mockState.streetsY = new Float32Array([]);
-      mockUpcomingTrafficLight.isAvenueGreen = false;
-      vi.mocked(getUpcomingTrafficLightInfo).mockReturnValue(mockUpcomingTrafficLight);
+      mockState.intersections = [];
+      vi.mocked(getUpcomingTrafficLightInfo).mockReturnValue({...mockUpcomingTrafficLight, isAvenueGreen: false});
 
       expect(() => {
         calculateSpeedAtTrafficLight(mockState, mockMapConfig, mockCar);
-      }).toThrow("Invalid Road Index [1], isPositiveDirection: true");
+      }).toThrow("Intersection [0][1] does not exist");
     });
 
     it("should handle travelling north with a green light and the intersection is not grid locked", () => {
@@ -83,8 +82,7 @@ describe("calculateTrafficLightSpeed", () => {
     });
 
     it("should handle a red light", () => {
-      mockUpcomingTrafficLight.isAvenueGreen = false;
-      vi.mocked(getUpcomingTrafficLightInfo).mockReturnValue(mockUpcomingTrafficLight);
+      vi.mocked(getUpcomingTrafficLightInfo).mockReturnValue({...mockUpcomingTrafficLight, isAvenueGreen: false});
       vi.mocked(applyStopLineConstraint).mockReturnValue(1.1);
 
       const result = calculateSpeedAtTrafficLight(mockState, mockMapConfig, mockCar);
