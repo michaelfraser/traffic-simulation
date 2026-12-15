@@ -39,12 +39,7 @@ export function renderCrosshair(
   y: number,
   options: CrosshairOptions = {}
 ): void {
-  const {
-    color = "#ffffff",
-    gap = 4,
-    lineWidth = 1.5,
-    size = 12,
-  } = options;
+  const { color = "#ffffff", gap = 4, lineWidth = 1.5, size = 12 } = options;
 
   ctx.save();
   ctx.strokeStyle = color;
@@ -84,14 +79,15 @@ export function renderFrame(state: State, mapState: MapState, mapConfig: MapConf
 
   if (!cacheMapCanvas) {
     cacheStaticMap(state, mapState, mapConfig);
-  } else {
+  }
+  if (cacheMapCanvas) {
     ctx.drawImage(cacheMapCanvas, 0, 0);
   }
 
   renderTrafficLightBulbs(state, mapState, mapConfig);
   renderCars(state, mapState);
 
-  // renderCrosshair(mapState.ctx, 42, 206);
+  // renderCrosshair(mapState.ctx, 65.5, 234 );
 
   ctx.restore();
 }
