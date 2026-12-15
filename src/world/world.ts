@@ -1,13 +1,15 @@
 import type { MapConfig } from "../config";
 import type { Intersection, State } from "../state";
 
+import { generateAxisPositions } from "./generate-axis-positions";
+import { generateTurningPoints } from "./generate-turning-points";
+
 export const DEFAULT_LIGHT_DURATION = 300;
 
 export function setupGrid(state: State, mapConfig: MapConfig): void {
   setupWorldDimensions(mapConfig);
-
   createRoads(state, mapConfig);
-  createIntersections(state);
+  createIntersections(state, mapConfig);
 
   const firstAvenue = state.avenuesX[0];
   const lastAvenue = state.avenuesX[state.avenuesX.length - 1];
@@ -34,8 +36,8 @@ export function setupGrid(state: State, mapConfig: MapConfig): void {
 }
 
 export function updateTrafficLights(state: State): void {
-  state.intersections.forEach((street) => {
-    street.forEach((light) => {
+  state.intersections.forEach((avenue) => {
+    avenue.forEach((light) => {
       light.timer++;
       if (light.timer >= light.duration) {
         light.timer = 0;
@@ -45,16 +47,20 @@ export function updateTrafficLights(state: State): void {
   });
 }
 
-function createIntersections(state: State): void {
+function createIntersections(state: State, mapConfig: MapConfig): void {
   state.intersections = [];
 
   state.avenuesX.forEach((x, a) => {
     const row: Intersection[] = [];
     state.streetsY.forEach((y, s) => {
+      const axisPositions = generateAxisPositions(state, mapConfig, a,s);
       row.push({
         duration: 300,
         isAvenueGreen: (a + s) % 2 === 0,
+        stopLine: axisPositions.stopline,
         timer: Math.floor(Math.random() * 300),
+        turningPoints: generateTurningPoints(x, y, mapConfig.avenueWidth, mapConfig.streetWidth),
+        turnZone: axisPositions.turnzone,
         x,
         y,
       });
