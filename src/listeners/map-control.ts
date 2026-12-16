@@ -8,6 +8,11 @@ let isDragging = false;
 let startX = 0;
 let startY = 0;
 
+export function consoleZoomIn(state: State, mapState: MapState, mapConfig: MapConfig, scale = 4) {
+  mapState.scale = scale;
+  renderFrame(state, mapState, mapConfig);
+}
+
 export function initMapControlListeners(
   state: State,
   mapState: MapState,
@@ -46,8 +51,6 @@ export function initMapControlListeners(
     e.stopPropagation();
 
     const willBeVisible = !dropdown.classList.contains("hidden");
-
-    console.log("Controls dropdown will be visible:", willBeVisible);
 
     dropdown.classList.toggle("hidden");
     controlsIcon.classList.toggle("fa-sliders", willBeVisible);
@@ -134,10 +137,8 @@ export function initMapControlListeners(
   // UI Buttons
   const zoomInBtn = document.getElementById("btn-zoom-in");
   if (zoomInBtn) {
-    zoomInBtn.addEventListener("click", () => {
-      mapState.scale = Math.min(4, mapState.scale * 1.2);
-      renderFrame(state, mapState, mapConfig);
-    });
+    zoomInBtn.addEventListener("click", () => { zoomIn(state, mapState, mapConfig); }
+    );
   }
 
   const zoomOutBtn = document.getElementById("btn-zoom-out");
@@ -155,6 +156,12 @@ export function initMapControlListeners(
     });
   }
 }
+
+export function zoomIn(state: State, mapState: MapState, mapConfig: MapConfig ) {
+  mapState.scale = Math.min(4, mapState.scale * 1.2);
+  renderFrame(state, mapState, mapConfig);
+}
+
 
 function clampPan(mapState: MapState, mapConfig: MapConfig): void {
   const zoom = mapState.scale || 1;
