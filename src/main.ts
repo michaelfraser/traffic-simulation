@@ -1,14 +1,17 @@
 import type { MapConfig } from "./config";
 import type { MapState, State } from "./state";
 
+import { updateCarDirections } from "./cars/car-directions";
 import { updateCarRoadIndexes } from "./cars/car-road-indexes";
-import { moveCars } from "./cars/cars";
+import { moveCars } from "./cars/move-cars";
 import { removeOutOfBoundsCars } from "./cars/remove-out-of-bounds-cars";
-import { seedCars } from "./cars/seed";
+import { getSeedCars } from "./cars/seed";
 import { spawnCars } from "./cars/spawn";
 import { mapConfig } from "./config";
 import { renderFrame } from "./draw/draw";
 import { initListeners } from "./listeners/listeners";
+import { consoleZoomIn, zoomIn } from "./listeners/map-control";
+import { toggleAnimation } from "./listeners/menu";
 import { initialiseMapState, state } from "./state";
 import { setupCanvas } from "./world/controls";
 import { updateTrafficLights } from "./world/world";
@@ -16,8 +19,12 @@ import { updateTrafficLights } from "./world/world";
 declare global {
   interface Window {
     state: typeof state;
+    toggleAnimation: () => void;
+    zoomIn: (scale: number) => void;
   }
 }
+
+window.toggleAnimation = toggleAnimation;
 
 export function resetFrameCount() {
   frameCount = 0;
@@ -48,29 +55,37 @@ export let animationFrameId: null | number = null;
 export let frameCount = 0;
 
 const MAX_FRAMES: null | number = null;
+const TARGET_FPS = 1000 // Adjust for debugging (e.g., 1, 5, 15)
+const FRAME_INTERVAL_MS = 1000 / TARGET_FPS;
 
 let activeState: null | State = null;
 let activeMapState: MapState | null = null;
 let activeMapConfig: MapConfig | null = null;
+let lastStepTime = 0;
 
-function stepFrame(state: State, mapState: MapState, mapConfig: MapConfig) {
+function stepFrame(state: State, mapState: MapState, mapConfig: MapConfig, now: number = performance.now()) {
   if (MAX_FRAMES && frameCount >= MAX_FRAMES) {
     console.log(`Simulation stopped after ${String(MAX_FRAMES)} frames.`);
     animationFrameId = null;
     return;
   }
 
-  renderFrame(state, mapState, mapConfig);
-  spawnCars(state, mapConfig);
-  updateTrafficLights(state);
-  moveCars(state, mapConfig);
-  removeOutOfBoundsCars(state, mapConfig);
-  updateCarRoadIndexes(state, mapConfig);
+  if (now - lastStepTime >= FRAME_INTERVAL_MS) {
+    lastStepTime = now - ((now - lastStepTime) % FRAME_INTERVAL_MS);
 
-  frameCount++;
+    renderFrame(state, mapState, mapConfig);
+    spawnCars(state, mapConfig);
+    updateTrafficLights(state);
+    moveCars(state, mapConfig);
+    removeOutOfBoundsCars(state, mapConfig);
+    updateCarDirections(state);
+    updateCarRoadIndexes(state, mapConfig);
 
-  animationFrameId = requestAnimationFrame(() => {
-    stepFrame(state, mapState, mapConfig);
+    frameCount++;
+  }
+
+  animationFrameId = requestAnimationFrame((timestamp) => {
+    stepFrame(state, mapState, mapConfig, timestamp);
   });
 }
 
@@ -87,10 +102,13 @@ document.addEventListener("DOMContentLoaded", () => {
   initListeners(state, mapState, mapConfig);
   setupCanvas(state, mapState, mapConfig);
 
-  state.cars = seedCars;
+  state.cars = getSeedCars();
 
   if (import.meta.env.DEV) {
     window.state = state;
+    window.zoomIn = (scale: number) => {
+      consoleZoomIn(state, mapState, mapConfig, scale);
+    };
   }
 
   try {
