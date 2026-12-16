@@ -55,7 +55,7 @@ export function getSeedCars(): Car[] {
   };
 
   cars.push(createCar({ ...streetEastCar }, LEFT));
-  cars.push(createCar({ ...streetEastCar, x: 10 }, LEFT));
+  cars.push(createCar({ ...streetEastCar, speed: 5, x: 10 }, LEFT));
   cars.push(createCar({ ...streetEastCar, x: 0 }, RIGHT));
 
   cars.push(createCar({ ...streetWestCar }, RIGHT));
