@@ -5,7 +5,7 @@ import { findCarAhead } from "./find-car-ahead";
 const BREAKING_DISTANCE = 16;
 const MINIMUM_DISTANCE = 2;
 
-export function applyFollowingCarConstraint(state: State, car: Car, minimumDistance = MINIMUM_DISTANCE): number {
+export function carAheadConstraint(state: State, car: Car, minimumDistance = MINIMUM_DISTANCE): number {
   const carAhead = findCarAhead(state.cars, car);
   if (!carAhead) {
     return car.speed;
@@ -22,6 +22,5 @@ export function applyFollowingCarConstraint(state: State, car: Car, minimumDista
   }
 
   // Proportional braking factor or smooth reduction based on gap ratio
-  const distanceRatio = (gap - minimumDistance) / (BREAKING_DISTANCE - minimumDistance);
-  return Math.min(car.speed, car.speed * distanceRatio);
+  return (car.speed * (gap - minimumDistance)) / (BREAKING_DISTANCE - minimumDistance);
 }
