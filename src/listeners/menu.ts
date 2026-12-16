@@ -113,6 +113,28 @@ export function initMenuListeners() {
   });
 }
 
+export function stopAnimation() {
+  console.log("Stopping animation...", animationFrameId);
+  
+  if (animationFrameId !== null) {
+    cancelAnimationFrame(animationFrameId);
+    setAnimationFrameId(null);
+  }
+
+  isAnimationPaused = true;
+  console.log("Animation stopped.");
+}
+
+export function toggleAnimation() {
+  if (isAnimationPaused) {
+    isAnimationPaused = false;
+    resumeStoredAnimation();
+    console.log("Animation resumed.");
+  } else {
+    stopAnimation();
+  }
+}
+
 function restartAnimation() {
   if (animationFrameId !== null) {
     cancelAnimationFrame(animationFrameId);
@@ -123,24 +145,4 @@ function restartAnimation() {
   resetFrameCount();
   resumeStoredAnimation();
   console.log("Animation restarted.");
-}
-
-function stopAnimation() {
-  if (animationFrameId !== null) {
-    cancelAnimationFrame(animationFrameId);
-    setAnimationFrameId(null);
-  }
-
-  isAnimationPaused = true;
-  console.log("Animation stopped.");
-}
-
-function toggleAnimation() {
-  if (isAnimationPaused) {
-    isAnimationPaused = false;
-    resumeStoredAnimation();
-    console.log("Animation resumed.");
-  } else {
-    stopAnimation();
-  }
 }
