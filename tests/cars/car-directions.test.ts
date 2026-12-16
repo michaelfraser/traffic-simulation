@@ -1,3 +1,4 @@
+import type { MapConfig } from "../../src/config";
 import type { Car, State } from "../../src/state";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,7 +8,12 @@ import { ANGLE } from "../../src/cars/spawn";
 import { IntersectionNotFoundError } from "../../src/errors/errors";
 import { TurningDirection } from "../../src/state";
 import { isOnAvenue } from "../../src/utils/utils";
-import { mockCar as mockCarAlias, mockIntersections, mockState as mockStateAlias } from "./mocks";
+import {
+  mockCar as mockCarAlias,
+  mockIntersections,
+  mockMapConfig as mockMapConfigAlias,
+  mockState as mockStateAlias,
+} from "./mocks";
 
 interface DirectionCase extends Outcome {
   alreadyDecided: boolean;
@@ -24,16 +30,25 @@ interface Outcome {
 }
 
 interface Zones {
-  AFTER_DECISION_ZONE: number;
+  AFTER_INTERSECTION_EXIT: number;
   BEFORE_DECISION_ZONE: number;
   END_OF_DECISION_ZONE: number;
   IN_DECISION_ZONE: number;
 }
 
-function createZones(state: State, car: Car): Zones {
+const createTestZones = (carOverrides: Partial<Car>): Zones => {
+  return createZones({ ...mockStateAlias, intersections: mockIntersections }, mockMapConfigAlias, {
+    ...mockCarAlias,
+    ...carOverrides,
+  });
+};
+
+function createZones(state: State, mapConfig: MapConfig, car: Car): Zones {
   const onAvenue = isOnAvenue(car.angle);
   const isPositive = onAvenue ? car.angle === ANGLE.north : car.angle === ANGLE.east;
   const direction = isPositive ? 1 : -1;
+
+  const buffer = direction * (onAvenue ? mapConfig.streetWidth : mapConfig.avenueWidth);
 
   const intersection = state.intersections[car.avenueIndex]?.[car.streetIndex];
 
@@ -52,7 +67,7 @@ function createZones(state: State, car: Car): Zones {
   }
 
   return {
-    AFTER_DECISION_ZONE: stopLine.position + direction,
+    AFTER_INTERSECTION_EXIT: stopLine.position + buffer + direction,
     BEFORE_DECISION_ZONE: turnZone.position - direction,
     END_OF_DECISION_ZONE: stopLine.position,
     IN_DECISION_ZONE: turnZone.position + direction,
@@ -104,7 +119,7 @@ function makeCasesAvenue(
 
   const inZone: Partial<Car> = { ...carOverrides, y: AXIS.IN_DECISION_ZONE };
   const before: Partial<Car> = { ...carOverrides, y: AXIS.BEFORE_DECISION_ZONE };
-  const after: Partial<Car> = { ...carOverrides, y: AXIS.AFTER_DECISION_ZONE };
+  const after: Partial<Car> = { ...carOverrides, y: AXIS.AFTER_INTERSECTION_EXIT };
 
   return [
     makeCase("turn " + turnDirection, inZone, turnFn),
@@ -119,7 +134,7 @@ function makeCasesAvenue(
 function makeCasesStreet(AXIS: Zones, carOverrides: Partial<Car> = {}) {
   const inZone: Partial<Car> = { ...carOverrides, x: AXIS.IN_DECISION_ZONE };
   const before: Partial<Car> = { ...carOverrides, x: AXIS.BEFORE_DECISION_ZONE };
-  const after: Partial<Car> = { ...carOverrides, x: AXIS.AFTER_DECISION_ZONE };
+  const after: Partial<Car> = { ...carOverrides, x: AXIS.AFTER_INTERSECTION_EXIT };
 
   return [
     makeCase("turns left", inZone, turnsLeft),
@@ -142,31 +157,12 @@ const WEST = { angle: ANGLE.west, avenueIndex: 1, streetIndex: 0 };
 const EAST_LAST = { angle: ANGLE.west, avenueIndex: 2, streetIndex: 1 };
 
 const data: Record<string, Zones> = {
-  "east-last": createZones(
-    { ...mockStateAlias, intersections: mockIntersections },
-    { ...mockCarAlias, ...EAST_LAST }
-  ),
-  north: createZones(
-    { ...mockStateAlias, intersections: mockIntersections },
-    { ...mockCarAlias, ...NORTH }
-  ),
-  "north-turn-left": createZones(
-    { ...mockStateAlias, intersections: mockIntersections },
-    { ...mockCarAlias, ...NORTH2 }
-  ),
-  south: createZones(
-    { ...mockStateAlias, intersections: mockIntersections },
-    { ...mockCarAlias, ...SOUTH }
-  ),
-  south2: createZones(
-    { ...mockStateAlias, intersections: mockIntersections },
-    { ...mockCarAlias, ...SOUTH2 }
-  ),
-
-  west: createZones(
-    { ...mockStateAlias, intersections: mockIntersections },
-    { ...mockCarAlias, ...WEST }
-  ),
+  "east-last": createTestZones(EAST_LAST),
+  north: createTestZones(NORTH),
+  "north-turn-left": createTestZones(NORTH2),
+  south: createTestZones(SOUTH),
+  south2: createTestZones(SOUTH2),
+  west: createTestZones(WEST),
 };
 
 const groups = [
