@@ -3,7 +3,7 @@ import type { Car, State } from "../../src/state";
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { applyFollowingCarConstraint } from "../../src/cars/apply-following-car-constraint";
+import { carAheadConstraint } from "../../src/cars/car-ahead-constraint";
 import { moveCars } from "../../src/cars/move-cars";
 import { ANGLE } from "../../src/cars/spawn";
 import { calculateSpeedAtTrafficLight } from "../../src/intersection/calculate-speed-at-traffic-light";
@@ -13,8 +13,8 @@ import {
   mockState as mockStateAlias,
 } from "../cars/mocks";
 
-vi.mock("../../src/cars/apply-following-car-constraint", () => ({
-  applyFollowingCarConstraint: vi.fn(),
+vi.mock("../../src/cars/car-ahead-constraint", () => ({
+  carAheadConstraint: vi.fn(),
 }));
 
 vi.mock("../../src/intersection/calculate-speed-at-traffic-light", () => ({
@@ -144,7 +144,7 @@ describe("Move Cars", () => {
       observedCarSpeed = car.speed;
       return lightSpeed;
     });
-    vi.mocked(applyFollowingCarConstraint).mockReturnValue(followSpeed);
+    vi.mocked(carAheadConstraint).mockReturnValue(followSpeed);
 
     const car = createCar({
       angle,
@@ -161,7 +161,7 @@ describe("Move Cars", () => {
 
     expect(observedCarSpeed).toBe(expectedSpeedDuringCalc);
     expect(calculateSpeedAtTrafficLight).toHaveBeenCalledTimes(1);
-    expect(applyFollowingCarConstraint).toHaveBeenCalledTimes(1);
+    expect(carAheadConstraint).toHaveBeenCalledTimes(1);
     expect(updatedCar.speed).toBe(expectedFinalSpeed);
     expect(updatedCar.x).toBe(expectedX);
     expect(updatedCar.y).toBe(expectedY);
