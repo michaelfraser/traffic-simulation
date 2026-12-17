@@ -65,7 +65,7 @@ export interface State {
 
 export interface Turning {
   center?: { x: number; y: number };
-  direction?: TurningDirection;
+  direction: TurningDirection | undefined
   isDecisionMade: boolean;
   isTurning: boolean;
   radius?: number;
