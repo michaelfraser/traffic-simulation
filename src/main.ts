@@ -78,7 +78,7 @@ function stepFrame(state: State, mapState: MapState, mapConfig: MapConfig, now: 
     updateTrafficLights(state);
     moveCars(state, mapConfig);
     removeOutOfBoundsCars(state, mapConfig);
-    updateCarDirections(state);
+    updateCarDirections(state, mapConfig);
     updateCarRoadIndexes(state, mapConfig);
 
     frameCount++;

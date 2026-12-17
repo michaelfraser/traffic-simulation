@@ -1,52 +1,59 @@
-import type { Car, State } from "../state";
+import type { MapConfig } from "../config";
+import type { AxisPosition, Car, Intersection, State } from "../state";
 
-import { IntersectionNotFoundError } from "../errors/errors";
 import { TurningDirection } from "../state";
-import { isOnAvenue } from "../utils/utils";
+import { getIntersection, isOnAvenue, isRandomChoice, isTravellingEast } from "../utils/utils";
+import { getCarLane } from "./car-lane";
 import { ANGLE } from "./spawn";
 
-// decide if the car is turning at the next intersection.
-export function updateCarDirections(state: State): void {
-  state.cars.forEach((car) => {
-    updateCarDirection(state, car);
-  });
+export function updateCarDirections(state: State, mapConfig: MapConfig): void {
+  for (const car of state.cars) {
+    updateCarDirection(state, mapConfig, car);
+  }
 }
 
-function isEligibleToTurn(state: State, car: Car): boolean {
+function getTurningDirection(car: Car): TurningDirection {
   const onAvenue = isOnAvenue(car.angle);
-  const isPositive = onAvenue ? car.angle === ANGLE.north : car.angle === ANGLE.east;
+
+  if (onAvenue) {
+    const isPositive = car.angle === ANGLE.north;
+    const isEast = isTravellingEast(car.streetIndex);
+
+    if (isPositive) {
+      return isEast ? TurningDirection.RIGHT : TurningDirection.LEFT;
+    } else {
+      return isEast ? TurningDirection.LEFT : TurningDirection.RIGHT;
+    }
+  } else {
+    return pick(TurningDirection.LEFT, TurningDirection.RIGHT);
+  }
+}
+
+function hasLeftCarIntersection(mapConfig: MapConfig, car: Car, stopLine: AxisPosition): boolean {
+  const onAvenue = isOnAvenue(car.angle);
+  const isPositive = car.angle === ANGLE.north || car.angle === ANGLE.east;
   const direction = isPositive ? 1 : -1;
-
-  const intersection = state.intersections[car.avenueIndex]?.[car.streetIndex];
-
-  if (!intersection) {
-    throw new IntersectionNotFoundError(car.avenueIndex, car.streetIndex);
-  }
-
-  const stopLine = intersection.stopLine[car.angle];
-
-  if (!stopLine) {
-    throw new Error(`Stop line not found for angle ${String(car.angle)}`);
-  }
 
   const axisValue = onAvenue ? car.y : car.x;
 
-  if (car.turning.isDecisionMade) {
-    const buffer = onAvenue ? 20 : 40;
-    const delta = (stopLine.position + (buffer*direction))- axisValue;
-    const hasCarLeftIntersection = delta * direction <= 0;
+  const buffer = onAvenue ? mapConfig.streetWidth : mapConfig.avenueWidth;
+  const delta = stopLine.position + buffer * direction - axisValue;
+  const hasCarLeftIntersection = delta * direction <= 0;
 
-    if (!hasCarLeftIntersection) return false;
+  return hasCarLeftIntersection;
+}
 
-    car.turning.isDecisionMade = false;
-    car.turning.isTurning = false;
-    car.turning.direction = undefined;
-  }
+function isCarWithinTurnZone(
+  mapConfig: MapConfig,
+  car: Car,
+  stopLine: AxisPosition,
+  turnZone: AxisPosition
+): boolean {
+  const onAvenue = isOnAvenue(car.angle);
+  const isPositive = car.angle === ANGLE.north || car.angle === ANGLE.east;
+  const direction = isPositive ? 1 : -1;
 
-  const turnZone = intersection.turnZone[car.angle];
-  if (!turnZone) {
-    throw new Error(`Turn zone not found for angle ${String(car.angle)}`);
-  }
+  const axisValue = onAvenue ? car.y : car.x;
 
   const dt = (turnZone.position - axisValue) * direction;
   const ds = (stopLine.position - axisValue) * direction;
@@ -54,36 +61,49 @@ function isEligibleToTurn(state: State, car: Car): boolean {
   return ds >= 0 && dt <= 0;
 }
 
-function isUpcomingStreetFlowingEast(index: number): boolean {
-  return (index + 1) % 2 === 0;
-}
-
 function pick<T>(a: T, b: T): T {
-  return Math.random() < 0.5 ? a : b;
+  return isRandomChoice() ? a : b;
 }
 
-function updateCarDirection(state: State, car: Car): void {
-  if (isEligibleToTurn(state, car)) {
-    car.turning.isDecisionMade = true;
-    // Randomly decide if the car will turn left, right, or go straight
+function resetTurning(car: Car) {
+  car.turning.isDecisionMade = false;
+  car.turning.isTurning = false;
+  car.turning.direction = undefined;
+}
 
-    const turnCar = Math.random() < 0.5;
+function updateCarDirection(state: State, mapConfig: MapConfig, car: Car): void {
+  const intersection: Intersection = getIntersection(state, car.avenueIndex, car.streetIndex);
 
-    if (!turnCar) return;
+  const stopLine = intersection.stopLine[car.angle];
+  const turnZone = intersection.turnZone[car.angle];
 
-    const onAvenue = isOnAvenue(car.angle);
+  if (!stopLine || !turnZone) {
+    throw new Error(`Stop line or turn zone not found for angle ${String(car.angle)}`);
+  }
 
-    if (onAvenue) {
-      const isPositive = car.angle === ANGLE.north;
-
-      if (isUpcomingStreetFlowingEast(car.streetIndex)) {
-        car.turning.direction = isPositive ? TurningDirection.RIGHT : TurningDirection.LEFT;
-      } else {
-        car.turning.direction = isPositive ? TurningDirection.LEFT : TurningDirection.RIGHT;
-      }
+  if (car.turning.isDecisionMade) {
+    if (hasLeftCarIntersection(mapConfig, car, stopLine)) {
+      resetTurning(car);
+      return;
     } else {
-      // when on a street, at any intersection a car can turn left or right.
-      car.turning.direction = pick(TurningDirection.LEFT, TurningDirection.RIGHT);
+      return;
+    }
+  }
+
+  if (!isCarWithinTurnZone(mapConfig, car, stopLine, turnZone)) {
+    return;
+  }
+
+  car.turning.isDecisionMade = true;
+
+  if (isRandomChoice()) {
+    const turnDirection = getTurningDirection(car);
+    const requiredLaneIndex = turnDirection === TurningDirection.LEFT ? 0 : 1;
+
+    const currentLaneIndex = getCarLane(mapConfig, car, intersection);
+
+    if (currentLaneIndex === requiredLaneIndex) {
+      car.turning.direction = turnDirection;
     }
   }
 }

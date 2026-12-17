@@ -81,8 +81,9 @@ export function isRandomChoice(): boolean {
   return Math.random() < 0.5;
 }
 
+/** Is the direction of traffic on street (index) flowing east */
 export function isTravellingEast(index: number): boolean {
-  return (index + 1) % 2 === 0;
+  return (index) % 2 !== 0;
 }
 
 export function normaliseDecrement(value: number): number {
