@@ -12,17 +12,17 @@ interface Offset {
 type OffsetTable = Record<AngleValue, Offset>;
 
 const LEFT_TURN: OffsetTable = {
-  [ANGLE.east]: { dx: 1 / 8, dy: 1 / 2 },
+  [ANGLE.east]: { dx: 3 / 8, dy: 1 / 2 },
   [ANGLE.north]: { dx: 0, dy: -1 / 4 },
   [ANGLE.south]: { dx: -1 / 8, dy: 1 / 4 },
   [ANGLE.west]: { dx: -4 / 8, dy: -1 / 2 },
 };
 
 const LEFT_TURN_PADDING: OffsetTable = {
-  [ANGLE.east]: { dx: 8, dy: 0 },
+  [ANGLE.east]: { dx: 0, dy: 0 },
   [ANGLE.north]: { dx: 8, dy: 0 },
   [ANGLE.south]: { dx: 8, dy: 0 },
-  [ANGLE.west]: { dx: 8, dy: 0 },
+  [ANGLE.west]: { dx: 0, dy: 0 },
 };
 
 const RIGHT_TURN: OffsetTable = {
