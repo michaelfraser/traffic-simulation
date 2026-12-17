@@ -4,6 +4,7 @@ import type { Car, State } from "../../src/state";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { updateCarDirections } from "../../src/cars/car-directions";
+import { getCarLane } from "../../src/cars/car-lane";
 import { ANGLE } from "../../src/cars/spawn";
 import { IntersectionNotFoundError } from "../../src/errors/errors";
 import { TurningDirection } from "../../src/state";
@@ -15,8 +16,13 @@ import {
   mockState as mockStateAlias,
 } from "./mocks";
 
+vi.mock("../../src/cars/car-lane", () => ({
+  getCarLane: vi.fn(),
+}));
+
 interface DirectionCase extends Outcome {
   alreadyDecided: boolean;
+  carLane: number;
   carOverrides: Partial<Car>;
   name: string;
 }
@@ -82,6 +88,8 @@ const NO_DECISION: Outcome = {
   randomValues: [],
 };
 
+
+
 const ALREADY_DECIDED: Outcome = { ...NO_DECISION, expectedDecisionMade: true };
 
 const decides = (
@@ -106,8 +114,9 @@ const makeCase = (
   name: string,
   carOverrides: Partial<Car>,
   outcome: Outcome,
-  alreadyDecided = false
-): DirectionCase => ({ alreadyDecided, carOverrides, name, ...outcome });
+  carLane = 0,
+  alreadyDecided = false,
+): DirectionCase => ({ alreadyDecided, carOverrides, name, ...outcome, carLane });
 
 function makeCasesAvenue(
   AXIS: Zones,
@@ -117,17 +126,20 @@ function makeCasesAvenue(
   const turnFn: Outcome =
     turnDirection === TurningDirection.LEFT ? turnsLeftOnAvenue : turnsRightOnAvenue;
 
+  const carLane = turnDirection === TurningDirection.LEFT ? 0 : 1;
+
+
   const inZone: Partial<Car> = { ...carOverrides, y: AXIS.IN_DECISION_ZONE };
   const before: Partial<Car> = { ...carOverrides, y: AXIS.BEFORE_DECISION_ZONE };
   const after: Partial<Car> = { ...carOverrides, y: AXIS.AFTER_INTERSECTION_EXIT };
 
   return [
-    makeCase("turn " + turnDirection, inZone, turnFn),
+    makeCase("turn " + turnDirection, inZone, turnFn, carLane),
     makeCase("goes straight", inZone, goesStraight),
     makeCase("does nothing before the decision point", before, NO_DECISION),
     makeCase("does nothing just after stop line buffer", after, NO_DECISION),
-    makeCase("does nothing just after stop line buffer", after, NO_DECISION, true),
-    makeCase("does nothing if a decision was already made", inZone, ALREADY_DECIDED, true),
+    makeCase("does nothing just after stop line buffer", after, NO_DECISION, 0, true),
+    makeCase("does nothing if a decision was already made", inZone, ALREADY_DECIDED, 0, true),
   ];
 }
 
@@ -137,13 +149,13 @@ function makeCasesStreet(AXIS: Zones, carOverrides: Partial<Car> = {}) {
   const after: Partial<Car> = { ...carOverrides, x: AXIS.AFTER_INTERSECTION_EXIT };
 
   return [
-    makeCase("turns left", inZone, turnsLeft),
-    makeCase("turns right", inZone, turnsRight),
+    makeCase("turns left", inZone, turnsLeft, 0),
+    makeCase("turns right", inZone, turnsRight, 1),
     makeCase("goes straight", inZone, goesStraight),
     makeCase("does nothing before the decision point", before, NO_DECISION),
     makeCase("does nothing just after stop line buffer", after, NO_DECISION),
-    makeCase("does nothing just after stop line buffer", after, NO_DECISION, true),
-    makeCase("does nothing if a decision was already made", inZone, ALREADY_DECIDED, true),
+    makeCase("does nothing just after stop line buffer", after, NO_DECISION, 0, true),
+    makeCase("does nothing if a decision was already made", inZone, ALREADY_DECIDED, 0, true),
   ];
 }
 
@@ -154,7 +166,7 @@ const SOUTH2 = { angle: ANGLE.south, avenueIndex: 1, streetIndex: 1 };
 
 const WEST = { angle: ANGLE.west, avenueIndex: 1, streetIndex: 0 };
 
-const EAST_LAST = { angle: ANGLE.west, avenueIndex: 2, streetIndex: 1 };
+const EAST_LAST = { angle: ANGLE.east, avenueIndex: 2, streetIndex: 1, y: 205};
 
 const data: Record<string, Zones> = {
   "east-last": createTestZones(EAST_LAST),
@@ -189,18 +201,26 @@ const groups = [
 
 describe("updateCarDirections", () => {
   let mockState: State;
+  let mockMapConfig: MapConfig;
 
   beforeEach(() => {
     vi.clearAllMocks();
     mockState = { ...mockStateAlias, intersections: mockIntersections };
+    mockMapConfig = {...mockMapConfigAlias}
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
+  
+  
+
   describe.each(groups)("$name", ({ cases }) => {
     it.each(cases)("$name", (testCase) => {
+
+    vi.mocked(getCarLane).mockReturnValue(testCase.carLane);
+
       const car: Car = {
         ...mockCarAlias,
         ...testCase.carOverrides,
@@ -216,7 +236,7 @@ describe("updateCarDirections", () => {
       const randomSpy = vi.spyOn(Math, "random");
       testCase.randomValues.forEach((value) => randomSpy.mockReturnValueOnce(value));
 
-      updateCarDirections(mockState);
+      updateCarDirections(mockState, mockMapConfig);
 
       expect(car.turning.isDecisionMade).toBe(testCase.expectedDecisionMade);
       expect(car.turning.direction).toBe(

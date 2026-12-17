@@ -8,6 +8,7 @@ export interface UpcomingTrafficLight {
   streetIndex: number;
 }
 
+// TODO: Review if we really need to return the object
 export function getUpcomingTrafficLightInfo(state: State, car: Car): UpcomingTrafficLight {
   const isAvenueGreen = isAvenueTrafficLightGreen(state, car.avenueIndex, car.streetIndex,);
 

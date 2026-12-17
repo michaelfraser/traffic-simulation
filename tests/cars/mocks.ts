@@ -40,6 +40,7 @@ export const mockCar: Car = {
   speed: 2,
   streetIndex: 1,
   turning: {
+    direction: undefined,
     isDecisionMade: false,
     isTurning: false,
     turnProgressAngle: 0,
