@@ -1,7 +1,7 @@
 import type { MapConfig } from "../config";
 import type { State } from "../state";
 
-import { getRandomRoad, isTravellingEast } from "../utils/utils";
+import { getRandomRoad, isRandomChoice, isTravellingEast } from "../utils/utils";
 
 export interface Road {
   index: number;
@@ -171,10 +171,6 @@ function getSpawnProps(axis: Axis, state: State, mapConfig: MapConfig): SpawnPro
     ...spec.toGrid(road.index, crossIndex),
     ...spec.toXY(forward ? min : max, road.value + spec.laneOffset(forward, mapConfig)),
   };
-}
-
-function isRandomChoice(): boolean {
-  return Math.random() < 0.5;
 }
 
 function overlapsExistingCar(cars: readonly Car[], x: number, y: number): boolean {
