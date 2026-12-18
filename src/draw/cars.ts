@@ -1,6 +1,7 @@
+import type { Car, MapState, State } from "../state";
+
 import { COLOURS } from "../config";
-import { type Car, type MapState, type State, TurningDirection } from "../state";
-import { getSign } from "../utils/utils";
+import { assertTurningDirection, getSign } from "../utils/utils";
 
 export function renderCars(state: State, mapState: MapState): void {
   const ctx = mapState.ctx;
@@ -59,7 +60,7 @@ export function renderCars(state: State, mapState: MapState): void {
 function getRenderAngle(car: Car): number {
   const t = car.turning;
 
-  if (t.isDecisionMade && t.isTurning && t.direction) {
+  if (t.isDecisionMade && t.isTurning && assertTurningDirection(t.direction)) {
     const sign = getSign(t.direction);
 
     // turnProgressAngle is in radians, car.angle is in degrees
