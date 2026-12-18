@@ -2,7 +2,14 @@
 
 import type { AngleValue } from "./cars/spawn";
 
+export enum Turn {
+  LEFT = "LEFT",
+  RIGHT = "RIGHT",
+}
+
+// TODO:  Review this hack of adding DEFAULT to solve various TS and code complexity issues.
 export enum TurningDirection {
+  DEFAULT = "STRAIGHT",
   LEFT = "LEFT",
   RIGHT = "RIGHT",
 }
@@ -64,7 +71,7 @@ export interface State {
 
 export interface Turning {
   center?: { x: number; y: number };
-  direction: TurningDirection | undefined;
+  direction: TurningDirection;
   isDecisionMade: boolean;
   isTurning: boolean;
   radius?: number;
@@ -102,8 +109,10 @@ export const state: State = {
 };
 
 export const initialiseTurning: Turning = {
-  direction: undefined,
+  center: undefined,
+  direction: TurningDirection.DEFAULT,
   isDecisionMade: false,
   isTurning: false,
-  turnProgressAngle: 0,
+  radius: undefined,
+  turnProgressAngle: 0
 };
