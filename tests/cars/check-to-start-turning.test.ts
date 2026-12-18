@@ -5,7 +5,7 @@ import { ANGLE } from "../../src/cars/spawn";
 import { type MapConfig } from "../../src/config";
 import { getStopLinePosition } from "../../src/intersection/calculate-speed-at-traffic-light";
 import { type Car, type State, TurningDirection } from "../../src/state";
-import { isOnAvenue } from "../../src/utils/utils";
+import { assertTurningDirection, isOnAvenue } from "../../src/utils/utils";
 import {
   mockCar as mockCarAlias,
   mockMapConfig as mockMapConfigAlias,
@@ -18,6 +18,7 @@ vi.mock("../../src/intersection/calculate-speed-at-traffic-light", () => ({
 }));
 
 vi.mock("../../src/utils/utils", () => ({
+  assertTurningDirection: vi.fn(),
   isOnAvenue: vi.fn(),
 }));
 
@@ -81,6 +82,7 @@ describe("updateTurning", () => {
   ])("Going $direction", ({ angle, atStopLine, beforeStopLine, coordinateProp, isOnAvenueResult, passedStopLine, stopLine, stopLineArgs }) => {
     beforeEach(() => {
       vi.mocked(isOnAvenue).mockReturnValue(isOnAvenueResult);
+
       mockCar.angle = angle;
       mockCar.turning.isDecisionMade = true;
       mockCar.turning.isTurning = false;
@@ -92,6 +94,7 @@ describe("updateTurning", () => {
       checkToStartTurning(mockState, mockMapConfig, mockCar);
 
       expect(isOnAvenue).not.toHaveBeenCalled();
+
       expect(getStopLinePosition).not.toHaveBeenCalled();
       expect(mockCar.turning.isDecisionMade).toBe(false);
       expect(mockCar.turning.isTurning).toBe(false);
@@ -110,12 +113,14 @@ describe("updateTurning", () => {
 
     it("should not set isTurning to true just before the stop line", () => {
       vi.mocked(getStopLinePosition).mockReturnValue(stopLine);
+      vi.mocked(assertTurningDirection).mockReturnValue(true);
 
       mockCar[coordinateProp] = beforeStopLine;
       mockCar.turning.direction = TurningDirection.LEFT;
 
       checkToStartTurning(mockState, mockMapConfig, mockCar);
 
+      expect(assertTurningDirection).toHaveBeenCalledWith(TurningDirection.LEFT);
       expect(isOnAvenue).toHaveBeenCalledWith(angle);
       expect(getStopLinePosition).toHaveBeenCalledWith(...stopLineArgs());
       expect(mockCar.turning.isTurning).toBe(false);
@@ -123,6 +128,7 @@ describe("updateTurning", () => {
 
     it("should set isTurning to true when reaches the stop line", () => {
       vi.mocked(getStopLinePosition).mockReturnValue(stopLine);
+      vi.mocked(assertTurningDirection).mockReturnValue(true);
 
       mockCar[coordinateProp] = atStopLine;
       mockCar.turning.direction = TurningDirection.LEFT;
@@ -130,6 +136,7 @@ describe("updateTurning", () => {
 
       checkToStartTurning(mockState, mockMapConfig, mockCar);
 
+      expect(assertTurningDirection).toHaveBeenCalledWith(TurningDirection.LEFT);
       expect(isOnAvenue).toHaveBeenCalledWith(angle);
       expect(getStopLinePosition).toHaveBeenCalledWith(...stopLineArgs());
       expect(mockCar.turning.isTurning).toBe(true);
@@ -137,12 +144,14 @@ describe("updateTurning", () => {
 
     it("should set isTurning to true when car has passed the stop line", () => {
       vi.mocked(getStopLinePosition).mockReturnValue(stopLine);
+      vi.mocked(assertTurningDirection).mockReturnValue(true);
 
       mockCar[coordinateProp] = passedStopLine;
       mockCar.turning.direction = TurningDirection.LEFT;
 
       checkToStartTurning(mockState, mockMapConfig, mockCar);
 
+      expect(assertTurningDirection).toHaveBeenCalledWith(TurningDirection.LEFT);
       expect(isOnAvenue).toHaveBeenCalledWith(angle);
       expect(getStopLinePosition).toHaveBeenCalledWith(...stopLineArgs());
       expect(mockCar.turning.isTurning).toBe(true);
