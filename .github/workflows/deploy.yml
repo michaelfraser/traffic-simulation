@@ -2,9 +2,12 @@ name: Deploy Vite application to GitHub Pages
 
 on:
   push:
-    branches: ["main"]
+    branches:
+      - main
+      - "feature/**"
+      - "bug/**"
   workflow_dispatch:
-
+  
 permissions:
   contents: read
   pages: write
