@@ -2,6 +2,7 @@ import type { MapConfig } from "../../src/config";
 import type { Car, Intersection, State } from "../../src/state";
 
 import { ANGLE } from "../../src/cars/spawn";
+import { TurningDirection } from "../../src/state";
 
 export const mockState: State = {
   avenuesX: new Float32Array([100, 200, 300]),
@@ -40,7 +41,7 @@ export const mockCar: Car = {
   speed: 2,
   streetIndex: 1,
   turning: {
-    direction: undefined,
+    direction: TurningDirection.DEFAULT,
     isDecisionMade: false,
     isTurning: false,
     turnProgressAngle: 0,

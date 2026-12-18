@@ -1,7 +1,7 @@
 import type { MapConfig } from "../config";
 import type { AxisPosition, Car, Intersection, State } from "../state";
 
-import { TurningDirection } from "../state";
+import { initialiseTurning, TurningDirection } from "../state";
 import { getIntersection, isOnAvenue, isRandomChoice, isTravellingEast } from "../utils/utils";
 import { getCarLane } from "./car-lane";
 import { ANGLE } from "./spawn";
@@ -65,12 +65,6 @@ function pick<T>(a: T, b: T): T {
   return isRandomChoice() ? a : b;
 }
 
-function resetTurning(car: Car) {
-  car.turning.isDecisionMade = false;
-  car.turning.isTurning = false;
-  car.turning.direction = undefined;
-}
-
 function updateCarDirection(state: State, mapConfig: MapConfig, car: Car): void {
   const intersection: Intersection = getIntersection(state, car.avenueIndex, car.streetIndex);
 
@@ -83,7 +77,7 @@ function updateCarDirection(state: State, mapConfig: MapConfig, car: Car): void 
 
   if (car.turning.isDecisionMade) {
     if (hasLeftCarIntersection(mapConfig, car, stopLine)) {
-      resetTurning(car);
+      car.turning = initialiseTurning;
       return;
     } else {
       return;

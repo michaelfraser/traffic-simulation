@@ -1,4 +1,4 @@
-import type { Coordinate } from "../../src/state";
+import type { Coordinate, Turn } from "../../src/state";
 
 import { describe, expect, it } from "vitest";
 
@@ -8,7 +8,7 @@ import { generateTurningPoints } from "../../src/world/generate-turning-points";
 
 const ARGS = [100, 200, 40, 20] as const; // x, y, avenueWidth, streetWidth
 
-const EXPECTED: Record<TurningDirection, Record<keyof typeof ANGLE, Coordinate>> = {
+const EXPECTED: Record<Turn, Record<keyof typeof ANGLE, Coordinate>> = {
   [TurningDirection.LEFT]: {
     east: { x: 115, y: 210 },
     north: { x: 108, y: 195 },
@@ -26,7 +26,7 @@ const EXPECTED: Record<TurningDirection, Record<keyof typeof ANGLE, Coordinate>>
 const cases = Object.entries(EXPECTED).flatMap(([direction, byAngle]) =>
   Object.entries(byAngle).map(([angleName, expected]) => ({
     angleName: angleName as keyof typeof ANGLE,
-    direction: direction as keyof typeof TurningDirection,
+    direction: direction as keyof typeof Turn,
     expected,
   }))
 );

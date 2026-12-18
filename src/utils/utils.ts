@@ -5,6 +5,10 @@ import { ANGLE } from "../cars/spawn";
 import { IntersectionNotFoundError } from "../errors/errors";
 import { TurningDirection } from "../state";
 
+export function assertTurningDirection(turningDirection: TurningDirection) {
+  return turningDirection === TurningDirection.LEFT || turningDirection === TurningDirection.RIGHT;
+}
+
 export function getIntersection(
   state: State,
   avenueIndex: number,
@@ -92,6 +96,7 @@ export function normaliseDecrement(value: number): number {
   }
   return value - 1;
 }
+
 
 export function normaliseIncrement(value: number, limit: number): number {
   if (value >= limit) {
