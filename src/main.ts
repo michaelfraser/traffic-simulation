@@ -10,7 +10,7 @@ import { spawnCars } from "./cars/spawn";
 import { mapConfig } from "./config";
 import { renderFrame } from "./draw/draw";
 import { initListeners } from "./listeners/listeners";
-import { consoleZoomIn, zoomIn } from "./listeners/map-control";
+import { consoleZoomIn } from "./listeners/map-control";
 import { toggleAnimation } from "./listeners/menu";
 import { initialiseMapState, state } from "./state";
 import { setupCanvas } from "./world/controls";
