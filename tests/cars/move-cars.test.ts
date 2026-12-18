@@ -1,3 +1,4 @@
+import type { AngleValue } from "../../src/cars/spawn";
 import type { MapConfig } from "../../src/config";
 import type { Car, State } from "../../src/state";
 
@@ -8,9 +9,9 @@ import { moveCars } from "../../src/cars/move-cars";
 import { ANGLE } from "../../src/cars/spawn";
 import { calculateSpeedAtTrafficLight } from "../../src/intersection/calculate-speed-at-traffic-light";
 import {
-  mockCar as mockCarAlias,
-  mockMapConfig as mockMapConfigAlias,
-  mockState as mockStateAlias,
+  mockCar as mockCarDefault,
+  mockMapConfig as mockMapConfigDefault,
+  mockState as mockStateDefault,
 } from "../cars/mocks";
 
 vi.mock("../../src/cars/car-ahead-constraint", () => ({
@@ -22,7 +23,7 @@ vi.mock("../../src/intersection/calculate-speed-at-traffic-light", () => ({
 }));
 
 interface MoveCarCase {
-  angle: number;
+  angle: AngleValue;
   expectedFinalSpeed: number;
   expectedSpeedDuringCalc: number;
   followSpeed: number;
@@ -105,10 +106,9 @@ const MOVE_CAR_CASES: MoveCarCase[] = [
 describe("Move Cars", () => {
   let mockState: State;
   let mockMapConfig: MapConfig;
-  let mockCar: Car;
 
   const createCar = (overrides: Partial<Car>): Car => ({
-    ...mockCar,
+    ...mockCarDefault,
     ...overrides,
   });
 
@@ -120,12 +120,8 @@ describe("Move Cars", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-
-    mockState = {
-      ...mockStateAlias,
-    };
-    mockMapConfig = { ...mockMapConfigAlias };
-    mockCar = { ...mockCarAlias };
+    mockState = {...mockStateDefault,};
+    mockMapConfig = { ...mockMapConfigDefault };
   });
 
   it.each(MOVE_CAR_CASES)("$name", ({
