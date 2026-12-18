@@ -64,12 +64,12 @@ function createZones(state: State, mapConfig: MapConfig, car: Car): Zones {
 
   const stopLine = intersection.stopLine[car.angle];
   if (!stopLine) {
-    throw new Error(`Stop line not found for angle ${car.angle}`);
+    throw new Error(`Stop line not found for angle ${String(car.angle)}`);
   }
 
   const turnZone = intersection.turnZone[car.angle];
   if (!turnZone) {
-    throw new Error(`Turn zone not found for angle ${car.angle}`);
+    throw new Error(`Turn zone not found for angle ${String(car.angle)}`);
   }
 
   return {
