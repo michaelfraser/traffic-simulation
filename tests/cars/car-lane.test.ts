@@ -1,4 +1,4 @@
-import type { Car, Intersection } from "../../src/state";
+import type { Intersection } from "../../src/state";
 
 import { describe, expect, it } from "vitest";
 
