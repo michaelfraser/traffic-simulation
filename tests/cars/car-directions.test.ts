@@ -168,7 +168,9 @@ const WEST = { angle: ANGLE.west, avenueIndex: 1, streetIndex: 0 };
 
 const EAST_LAST = { angle: ANGLE.east, avenueIndex: 2, streetIndex: 1, y: 205};
 
-const data: Record<string, Zones> = {
+type ZoneKey = "east-last" | "north" | "north-turn-left" | "south2" | "south" | "west";
+
+const data: Record<ZoneKey, Zones> = {
   "east-last": createTestZones(EAST_LAST),
   north: createTestZones(NORTH),
   "north-turn-left": createTestZones(NORTH2),
@@ -213,9 +215,6 @@ describe("updateCarDirections", () => {
     vi.restoreAllMocks();
   });
 
-  
-  
-
   describe.each(groups)("$name", ({ cases }) => {
     it.each(cases)("$name", (testCase) => {
 
@@ -226,7 +225,7 @@ describe("updateCarDirections", () => {
         ...testCase.carOverrides,
         turning: {
           ...mockCarAlias.turning,
-          isDecisionMade: testCase.alreadyDecided ?? false,
+          isDecisionMade: testCase.alreadyDecided,
         },
       };
       const initialDirection = car.turning.direction;
