@@ -47,7 +47,9 @@ export function generateTurningPoints(
 ): TurningPoints {
   const turningPoints: TurningPoints = {};
 
-  for (const direction of Object.values(TurningDirection)) {
+  const turnDirections = [TurningDirection.LEFT, TurningDirection.RIGHT]
+
+  for (const direction of Object.values(turnDirections)) {
     turningPoints[direction] ??= {};
 
     for (const angle of Object.values(ANGLE)) {

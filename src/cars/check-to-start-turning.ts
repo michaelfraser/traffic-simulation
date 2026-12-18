@@ -2,16 +2,15 @@ import type { MapConfig } from "../config";
 import type { Car, State } from "../state";
 
 import { getStopLinePosition } from "../intersection/calculate-speed-at-traffic-light";
-import { isOnAvenue } from "../utils/utils";
+import { assertTurningDirection, isOnAvenue } from "../utils/utils";
 import { ANGLE } from "./spawn";
 
 export function checkToStartTurning(state: State, mapConfig: MapConfig, car: Car): void {
-
   if (!car.turning.isDecisionMade) {
     return;
   }
 
-  if (!car.turning.direction) {
+  if (!assertTurningDirection(car.turning.direction)) {
     return;
   }
 
@@ -28,7 +27,7 @@ export function checkToStartTurning(state: State, mapConfig: MapConfig, car: Car
   const stopLinePos = getStopLinePosition(state, car);
 
   const axisPosition = onAvenue ? car.y : car.x;
-  
+
   const hasReachedStopLine = isPositiveDirection
     ? axisPosition + 4 >= stopLinePos
     : axisPosition - 4 <= stopLinePos;

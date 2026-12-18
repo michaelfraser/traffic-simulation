@@ -2,7 +2,14 @@
 
 import type { AngleValue } from "./cars/spawn";
 
+export enum Turn {
+  LEFT = "LEFT",
+  RIGHT = "RIGHT",
+}
+
+// TODO:  Review this hack of adding DEFAULT to solve various TS and code complexity issues.
 export enum TurningDirection {
+  DEFAULT = "STRAIGHT",
   LEFT = "LEFT",
   RIGHT = "RIGHT",
 }
@@ -45,7 +52,6 @@ export interface Intersection {
   y: number;
 }
 
-
 export interface MapState {
   canvas: HTMLCanvasElement;
   ctx: CanvasRenderingContext2D;
@@ -65,7 +71,7 @@ export interface State {
 
 export interface Turning {
   center?: { x: number; y: number };
-  direction: TurningDirection | undefined
+  direction: TurningDirection;
   isDecisionMade: boolean;
   isTurning: boolean;
   radius?: number;
@@ -100,4 +106,13 @@ export const state: State = {
   lightPhase: 0,
   lightTimer: 0,
   streetsY: new Float32Array(),
+};
+
+export const initialiseTurning: Turning = {
+  center: undefined,
+  direction: TurningDirection.DEFAULT,
+  isDecisionMade: false,
+  isTurning: false,
+  radius: undefined,
+  turnProgressAngle: 0
 };

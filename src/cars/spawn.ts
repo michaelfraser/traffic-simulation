@@ -1,6 +1,6 @@
 import type { MapConfig } from "../config";
-import type { State } from "../state";
 
+import { initialiseTurning, type State } from "../state";
 import { getRandomRoad, isRandomChoice, isTravellingEast } from "../utils/utils";
 
 export interface Road {
@@ -140,11 +140,7 @@ export function spawnCars(
 function createCar(spawnProps: SpawnProps): Car {
   return {
     id: nextCarId++,
-    turning: {
-      isDecisionMade: false,
-      isTurning: false,
-      turnProgressAngle: 0,
-    },
+    turning: initialiseTurning,
     ...spawnProps,
     ...CAR_SPECS,
   };

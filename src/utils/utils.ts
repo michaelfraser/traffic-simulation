@@ -5,6 +5,10 @@ import { ANGLE } from "../cars/spawn";
 import { IntersectionNotFoundError } from "../errors/errors";
 import { TurningDirection } from "../state";
 
+export function assertTurningDirection(turningDirection: TurningDirection) {
+  return turningDirection === TurningDirection.LEFT || turningDirection === TurningDirection.RIGHT;
+}
+
 export function getIntersection(
   state: State,
   avenueIndex: number,
@@ -28,27 +32,11 @@ export function getNewAngle(
   return ((currentOrientation + delta + 360) % 360) as AngleValue;
 }
 
-// TODO: Remove instances
-/**
- * @deprecated Use {@link getRandomRoad} instead
- * */
-export function getRandomAvenue(avenues: Float32Array): Road {
-  return getRandomRoad(avenues);
-}
-
 export function getRandomRoad(roads: Float32Array): Road {
   const randomIndex = Math.floor(Math.random() * roads.length);
   const value = getRoadValue(roads, randomIndex);
 
   return { index: randomIndex, value: value };
-}
-
-// TODO: Remove instances
-/**
- * @deprecated Use {@link getRandomRoad} instead
- * */
-export function getRandomStreet(streets: Float32Array): Road {
-  return getRandomRoad(streets);
 }
 
 export function getRoadValue(roads: Float32Array, index: number): number {
@@ -92,6 +80,7 @@ export function normaliseDecrement(value: number): number {
   }
   return value - 1;
 }
+
 
 export function normaliseIncrement(value: number, limit: number): number {
   if (value >= limit) {
