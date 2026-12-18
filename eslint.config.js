@@ -6,7 +6,7 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default defineConfig([
-  { ignores: ["coverage/**", "dist", "node_modules", "vite.config.ts"] },
+  { ignores: ["coverage/**", "dist", "node_modules", "vite.config.ts", "eslint.config.js"] },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
   ...tseslint.configs.stylisticTypeChecked,
