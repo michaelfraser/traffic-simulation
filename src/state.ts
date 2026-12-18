@@ -45,7 +45,6 @@ export interface Intersection {
   y: number;
 }
 
-
 export interface MapState {
   canvas: HTMLCanvasElement;
   ctx: CanvasRenderingContext2D;
@@ -65,7 +64,7 @@ export interface State {
 
 export interface Turning {
   center?: { x: number; y: number };
-  direction: TurningDirection | undefined
+  direction: TurningDirection | undefined;
   isDecisionMade: boolean;
   isTurning: boolean;
   radius?: number;
@@ -100,4 +99,11 @@ export const state: State = {
   lightPhase: 0,
   lightTimer: 0,
   streetsY: new Float32Array(),
+};
+
+export const initialiseTurning: Turning = {
+  direction: undefined,
+  isDecisionMade: false,
+  isTurning: false,
+  turnProgressAngle: 0,
 };

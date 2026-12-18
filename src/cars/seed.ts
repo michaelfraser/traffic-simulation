@@ -1,7 +1,7 @@
 import type { Car } from "../state";
 
 import { mapConfig } from "../config";
-import { TurningDirection } from "../state";
+import { initialiseTurning, TurningDirection } from "../state";
 import { ANGLE } from "./spawn";
 
 let id = 0;
@@ -23,11 +23,7 @@ export function getSeedCars(): Car[] {
     length: 8,
     speed: 2,
     streetIndex,
-    turning: {
-      isDecisionMade: false,
-      isTurning: false,
-      turnProgressAngle: 0,
-    },
+    turning: initialiseTurning,
     width: 4,
     x: 20,
     y,
