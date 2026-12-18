@@ -32,27 +32,11 @@ export function getNewAngle(
   return ((currentOrientation + delta + 360) % 360) as AngleValue;
 }
 
-// TODO: Remove instances
-/**
- * @deprecated Use {@link getRandomRoad} instead
- * */
-export function getRandomAvenue(avenues: Float32Array): Road {
-  return getRandomRoad(avenues);
-}
-
 export function getRandomRoad(roads: Float32Array): Road {
   const randomIndex = Math.floor(Math.random() * roads.length);
   const value = getRoadValue(roads, randomIndex);
 
   return { index: randomIndex, value: value };
-}
-
-// TODO: Remove instances
-/**
- * @deprecated Use {@link getRandomRoad} instead
- * */
-export function getRandomStreet(streets: Float32Array): Road {
-  return getRandomRoad(streets);
 }
 
 export function getRoadValue(roads: Float32Array, index: number): number {
