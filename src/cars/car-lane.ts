@@ -11,7 +11,6 @@ interface LaneBoundary {
 }
 
 export function getCarLane(mapConfig: MapConfig, car: Car, intersection: Intersection): number {
-  
   const onAvenue = isOnAvenue(car.angle);
   const laneWidth = onAvenue ? mapConfig.avenueWidth / 4 : mapConfig.streetWidth / 2;
   const axisValue = onAvenue ? car.x : car.y;
@@ -29,12 +28,12 @@ export function getCarLane(mapConfig: MapConfig, car: Car, intersection: Interse
       });
     } else {
       laneBoundaries.push({
-        leftPosition: intersection.x - laneWidth,
-        rightPosition: intersection.x - 2 * laneWidth,
-      });
-      laneBoundaries.push({
         leftPosition: intersection.x,
         rightPosition: intersection.x - laneWidth,
+      });
+      laneBoundaries.push({
+        leftPosition: intersection.x - laneWidth,
+        rightPosition: intersection.x - 2 * laneWidth,
       });
     }
   } else {
@@ -78,7 +77,10 @@ export function getCarLane(mapConfig: MapConfig, car: Car, intersection: Interse
   }
 
   if (currentLaneIndex === -1) {
-    throw new Error("Unable to identify lane");
+    const { angle, avenueIndex, streetIndex, x, y } = car;
+    throw new Error(
+      `Unable to identify lane ${JSON.stringify({ angle, avenueIndex, streetIndex, x, y })}`
+    );
   }
 
   return currentLaneIndex;
