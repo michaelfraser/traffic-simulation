@@ -25,6 +25,7 @@ export interface Car {
   colour: string;
   destination: { avenueIndex: number; streetIndex: number };
   id: number;
+  laneIndex: number;
   length: number;
   speed: number;
   streetIndex: number;
@@ -108,11 +109,13 @@ export const state: State = {
   streetsY: new Float32Array(),
 };
 
-export const initialiseTurning: Turning = {
+export function createInitialTurning(): Turning {
+  return {
   center: undefined,
   direction: TurningDirection.DEFAULT,
   isDecisionMade: false,
   isTurning: false,
   radius: undefined,
   turnProgressAngle: 0
+  }
 };
