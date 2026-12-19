@@ -8,23 +8,12 @@ import { removeOutOfBoundsCars } from "./cars/remove-out-of-bounds-cars";
 import { getSeedCars } from "./cars/seed";
 import { spawnCars } from "./cars/spawn";
 import { mapConfig } from "./config";
+import { installDebugTools } from "./debug";
 import { renderFrame } from "./draw/draw";
 import { initListeners } from "./listeners/listeners";
-import { consoleZoomIn } from "./listeners/map-control";
-import { toggleAnimation } from "./listeners/menu";
 import { initialiseMapState, state } from "./state";
 import { setupCanvas } from "./world/controls";
 import { updateTrafficLights } from "./world/world";
-
-declare global {
-  interface Window {
-    state: typeof state;
-    toggleAnimation: () => void;
-    zoomIn: (scale: number) => void;
-  }
-}
-
-window.toggleAnimation = toggleAnimation;
 
 export function resetFrameCount() {
   frameCount = 0;
@@ -54,7 +43,7 @@ export function startAnimation(state: State, mapState: MapState, mapConfig: MapC
 export let animationFrameId: null | number = null;
 export let frameCount = 0;
 
-const MAX_FRAMES: null | number = null;
+const MAX_FRAMES: null | number = 10000;
 const TARGET_FPS = 1000 // Adjust for debugging (e.g., 1, 5, 15)
 const FRAME_INTERVAL_MS = 1000 / TARGET_FPS;
 
@@ -62,6 +51,7 @@ let activeState: null | State = null;
 let activeMapState: MapState | null = null;
 let activeMapConfig: MapConfig | null = null;
 let lastStepTime = 0;
+let seedCars = true;
 
 function stepFrame(state: State, mapState: MapState, mapConfig: MapConfig, now: number = performance.now()) {
   if (MAX_FRAMES && frameCount >= MAX_FRAMES) {
@@ -74,6 +64,10 @@ function stepFrame(state: State, mapState: MapState, mapConfig: MapConfig, now: 
     lastStepTime = now - ((now - lastStepTime) % FRAME_INTERVAL_MS);
 
     renderFrame(state, mapState, mapConfig);
+    if (seedCars) {
+      state.cars = getSeedCars();
+      seedCars = false;
+    }
     spawnCars(state, mapConfig);
     updateTrafficLights(state);
     moveCars(state, mapConfig);
@@ -102,13 +96,8 @@ document.addEventListener("DOMContentLoaded", () => {
   initListeners(state, mapState, mapConfig);
   setupCanvas(state, mapState, mapConfig);
 
-  state.cars = getSeedCars();
-
   if (import.meta.env.DEV) {
-    window.state = state;
-    window.zoomIn = (scale: number) => {
-      consoleZoomIn(state, mapState, mapConfig, scale);
-    };
+    installDebugTools({ mapConfig, mapState, state });
   }
 
   try {
