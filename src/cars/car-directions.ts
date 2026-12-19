@@ -1,7 +1,7 @@
 import type { MapConfig } from "../config";
 import type { AxisPosition, Car, Intersection, State } from "../state";
 
-import { initialiseTurning, TurningDirection } from "../state";
+import { createInitialTurning, TurningDirection } from "../state";
 import { getIntersection, isOnAvenue, isRandomChoice, isTravellingEast } from "../utils/utils";
 import { getCarLane } from "./car-lane";
 import { ANGLE } from "./spawn";
@@ -44,7 +44,6 @@ function hasLeftCarIntersection(mapConfig: MapConfig, car: Car, stopLine: AxisPo
 }
 
 function isCarWithinTurnZone(
-  mapConfig: MapConfig,
   car: Car,
   stopLine: AxisPosition,
   turnZone: AxisPosition
@@ -76,15 +75,15 @@ function updateCarDirection(state: State, mapConfig: MapConfig, car: Car): void 
   }
 
   if (car.turning.isDecisionMade) {
-    if (hasLeftCarIntersection(mapConfig, car, stopLine)) {
-      car.turning = initialiseTurning;
+    if (hasLeftCarIntersection(mapConfig, car, stopLine)) {      
+      car.turning = createInitialTurning();
       return;
     } else {
       return;
     }
   }
 
-  if (!isCarWithinTurnZone(mapConfig, car, stopLine, turnZone)) {
+  if (!isCarWithinTurnZone(car, stopLine, turnZone)) {
     return;
   }
 
@@ -93,7 +92,6 @@ function updateCarDirection(state: State, mapConfig: MapConfig, car: Car): void 
   if (isRandomChoice()) {
     const turnDirection = getTurningDirection(car);
     const requiredLaneIndex = turnDirection === TurningDirection.LEFT ? 0 : 1;
-
     const currentLaneIndex = getCarLane(mapConfig, car, intersection);
 
     if (currentLaneIndex === requiredLaneIndex) {
