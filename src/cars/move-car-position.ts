@@ -1,4 +1,4 @@
-import { type Car, type Coordinate, initialiseTurning, type State } from "../state";
+import { type Car, type Coordinate, createInitialTurning, type State } from "../state";
 import { assertTurningDirection, getIntersection, getNewAngle, getSign } from "../utils/utils";
 
 const QUARTER = Math.PI / 2;
@@ -62,7 +62,7 @@ function moveCarAroundCorner(state: State, car: Car) {
 
   const { center, radius } = turning;
 
-  // Arc length per frame = speed, so ;the angle step = speed / radius
+  // Arc length per frame = speed, so the angle step = speed / radius
   const step = Math.min(car.speed / radius, QUARTER - turning.turnProgressAngle);
   turning.turnProgressAngle += step;
 
@@ -74,6 +74,6 @@ function moveCarAroundCorner(state: State, car: Car) {
 
   if (turning.turnProgressAngle >= QUARTER) {
     car.angle = getNewAngle(turning.direction, car.angle);
-    car.turning = initialiseTurning;
+    car.turning = createInitialTurning();
   }
 }
