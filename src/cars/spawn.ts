@@ -1,7 +1,8 @@
 import type { MapConfig } from "../config";
 
-import { initialiseTurning, type State } from "../state";
-import { getRandomRoad, isRandomChoice, isTravellingEast } from "../utils/utils";
+import { createInitialTurning, type State } from "../state";
+import { getIntersection, getRandomRoad, isRandomChoice, isTravellingEast } from "../utils/utils";
+import { getCarLane } from "./car-lane";
 
 export interface Road {
   index: number;
@@ -133,14 +134,18 @@ export function spawnCars(
 
   for (let i = 0; i < count; i++) {
     const car = trySpawnCar(state, mapConfig);
-    if (car) state.cars.push(car);
+    if (car) {
+      car.laneIndex = getCarLane(mapConfig, car, getIntersection(state, car.avenueIndex, car.streetIndex));
+      state.cars.push(car);
+    }
   }
 }
 
 function createCar(spawnProps: SpawnProps): Car {
   return {
     id: nextCarId++,
-    turning: initialiseTurning,
+    laneIndex: -1,
+    turning: createInitialTurning(),
     ...spawnProps,
     ...CAR_SPECS,
   };
