@@ -83,7 +83,7 @@ describe('isCarWithinTurnZone', () => {
         axisValue: (d.turnZone + d.stopLine) / 2,
         offAxis,
         stopLine: d.stopLine,
-        title: `${d.name} with off-axis = ${offAxis}`,
+        title: `${d.name} with off-axis = ${String(offAxis)}`,
         turnZone: d.turnZone,
       }))
     );
