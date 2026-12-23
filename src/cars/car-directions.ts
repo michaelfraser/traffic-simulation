@@ -2,9 +2,22 @@ import type { MapConfig } from "../config";
 import type { AxisPosition, Car, Intersection, State } from "../state";
 
 import { createInitialTurning, TurningDirection } from "../state";
-import { getIntersection, isOnAvenue, isRandomChoice, isTravellingEast } from "../utils/utils";
+import { getIntersection, isOnAvenue, isPositiveDirection, isRandomChoice, isTravellingEast } from "../utils/utils";
 import { getCarLane } from "./car-lane";
 import { ANGLE } from "./spawn";
+
+export function isCarWithinTurnZone(car: Car, stopLine: AxisPosition, turnZone: AxisPosition): boolean {
+  const onAvenue = isOnAvenue(car.angle);
+  const isPositive = isPositiveDirection(car.angle);
+  const direction = isPositive ? 1 : -1;
+
+  const axisValue = onAvenue ? car.y : car.x;
+
+  const dt = (turnZone.position - axisValue) * direction;
+  const ds = (stopLine.position - axisValue) * direction;
+
+  return ds >= 0 && dt <= 0;
+}
 
 export function updateCarDirections(state: State, mapConfig: MapConfig): void {
   for (const car of state.cars) {
@@ -43,23 +56,6 @@ function hasLeftCarIntersection(mapConfig: MapConfig, car: Car, stopLine: AxisPo
   return hasCarLeftIntersection;
 }
 
-function isCarWithinTurnZone(
-  car: Car,
-  stopLine: AxisPosition,
-  turnZone: AxisPosition
-): boolean {
-  const onAvenue = isOnAvenue(car.angle);
-  const isPositive = car.angle === ANGLE.north || car.angle === ANGLE.east;
-  const direction = isPositive ? 1 : -1;
-
-  const axisValue = onAvenue ? car.y : car.x;
-
-  const dt = (turnZone.position - axisValue) * direction;
-  const ds = (stopLine.position - axisValue) * direction;
-
-  return ds >= 0 && dt <= 0;
-}
-
 function pick<T>(a: T, b: T): T {
   return isRandomChoice() ? a : b;
 }
@@ -75,7 +71,7 @@ function updateCarDirection(state: State, mapConfig: MapConfig, car: Car): void 
   }
 
   if (car.turning.isDecisionMade) {
-    if (hasLeftCarIntersection(mapConfig, car, stopLine)) {      
+    if (hasLeftCarIntersection(mapConfig, car, stopLine)) {
       car.turning = createInitialTurning();
       return;
     } else {
@@ -93,6 +89,15 @@ function updateCarDirection(state: State, mapConfig: MapConfig, car: Car): void 
     const turnDirection = getTurningDirection(car);
     const requiredLaneIndex = turnDirection === TurningDirection.LEFT ? 0 : 1;
     const currentLaneIndex = getCarLane(mapConfig, car, intersection);
+
+    // TODO:  Fix this difficult issue, where cars are drifting off the lanes.
+    if (currentLaneIndex === -1) {
+      const index = state.cars.findIndex((c) => c.id === car.id);
+      if (index !== -1) {
+        state.cars.splice(index, 1);
+        state.carsById.delete(car.id);
+      }
+    }
 
     if (currentLaneIndex === requiredLaneIndex) {
       car.turning.direction = turnDirection;
