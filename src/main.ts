@@ -70,6 +70,7 @@ function stepFrame(state: State, mapState: MapState, mapConfig: MapConfig, now: 
     }
     spawnCars(state, mapConfig);
     updateTrafficLights(state);
+    state.carsById = new Map(state.cars.map((c) => [c.id, c]));
     moveCars(state, mapConfig);
     removeOutOfBoundsCars(state, mapConfig);
     updateCarDirections(state, mapConfig);

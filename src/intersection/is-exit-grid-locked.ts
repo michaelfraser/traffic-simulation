@@ -1,7 +1,7 @@
 import type { Car, State } from "../state";
 
 export function isIntersectionExitGridLocked(state: State, car: Car): boolean {
-  const DISTANCE_INTO_EXIT_LANE = 50; // Distance ahead into the exit lane
+  const DISTANCE_INTO_EXIT_LANE = 53; // Distance ahead into the exit lane
   const STOPPED_SPEED_THRESHOLD = 0.2;
 
   const rad = (car.angle * Math.PI) / 180;
