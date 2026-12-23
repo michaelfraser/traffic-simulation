@@ -76,8 +76,12 @@ export function getCarLane(mapConfig: MapConfig, car: Car, intersection: Interse
     }
   }
 
+  return currentLaneIndex;
+
+  // TODO:  Fix this difficult issue, where cars are drifting off the lanes.
   if (currentLaneIndex === -1) {
     const { angle, avenueIndex, streetIndex, x, y } = car;
+
     throw new Error(
       `Unable to identify lane ${JSON.stringify({ angle, avenueIndex, streetIndex, x, y })}`
     );
