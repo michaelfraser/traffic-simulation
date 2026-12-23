@@ -20,7 +20,7 @@ export function conflicts(intersection: Intersection, a: Movement, b: Movement):
   const pairKey = ka < kb ? `${ka}|${kb}` : `${kb}|${ka}`;
   const cache = cacheFor(intersection);
   const hit = cache.conflicts.get(pairKey);
-  // if (hit !== undefined) return hit;
+  if (hit !== undefined) return hit;
 
   const pa = getPath(intersection, a).points;
   const pb = getPath(intersection, b).points;
