@@ -1,7 +1,7 @@
 import type { MapConfig } from "../config";
 import type { Car, State } from "../state";
 
-import { calculateSpeedAtTrafficLight } from "../intersection/calculate-speed-at-traffic-light";
+import { calculateSpeedAtIntersection } from "../intersection/calculate-speed-at-intersection";
 import { carAheadConstraint } from "./car-ahead-constraint";
 import { checkToStartTurning } from "./check-to-start-turning";
 import { moveCarPosition } from "./move-car-position";
@@ -20,7 +20,7 @@ function moveCar(state: State, mapConfig: MapConfig, car: Car): void {
 
   checkToStartTurning(state, mapConfig, car);
 
-  const lightSpeed = calculateSpeedAtTrafficLight(state, mapConfig, car);
+  const lightSpeed = calculateSpeedAtIntersection(state, car);
 
   const followSpeed = carAheadConstraint(state, car);
 
