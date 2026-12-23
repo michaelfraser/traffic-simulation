@@ -7,6 +7,7 @@ import { TurningDirection } from "../../src/state";
 export const mockState: State = {
   avenuesX: new Float32Array([100, 200, 300]),
   cars: [],
+  carsById: new Map(),
   intersections: [],
   lightPhase: 0,
   lightTimer: 0,
@@ -37,6 +38,7 @@ export const mockCar: Car = {
   colour: "#000",
   destination: { avenueIndex: 5, streetIndex: 0 },
   id: 1,
+  laneIndex: 0,
   length: 8,
   speed: 2,
   streetIndex: 1,
@@ -54,7 +56,9 @@ export const mockCar: Car = {
 export const mockIntersections: Intersection[][] = [
   [
     {
+      claims: [],
       duration: 300,
+      height: 20,
       isAvenueGreen: true,
       stopLine: {
         "0": { position: 80 },
@@ -62,12 +66,12 @@ export const mockIntersections: Intersection[][] = [
         "180": { position: 120 },
         "270": { position: 110 },
       },
-      timer: 56,
+      timer: 120,
       turningPoints: {
         LEFT: {
-          "0": { x: 113, y: 110 },
-          "90": { x: 108, y: 95 },
-          "180": { x: 123, y: 90 },
+          "0": { x: 115, y: 110 },
+          "90": { x: 100, y: 95 },
+          "180": { x: 80, y: 90 },
           "270": { x: 103, y: 105 },
         },
         RIGHT: {
@@ -83,11 +87,14 @@ export const mockIntersections: Intersection[][] = [
         "180": { position: 160 },
         "270": { position: 160 },
       },
+      width: 40,
       x: 100,
       y: 100,
     },
     {
+      claims: [],
       duration: 300,
+      height: 20,
       isAvenueGreen: false,
       stopLine: {
         "0": { position: 80 },
@@ -95,12 +102,12 @@ export const mockIntersections: Intersection[][] = [
         "180": { position: 120 },
         "270": { position: 210 },
       },
-      timer: 35,
+      timer: 120,
       turningPoints: {
         LEFT: {
-          "0": { x: 113, y: 210 },
-          "90": { x: 108, y: 195 },
-          "180": { x: 123, y: 190 },
+          "0": { x: 115, y: 210 },
+          "90": { x: 100, y: 195 },
+          "180": { x: 80, y: 190 },
           "270": { x: 103, y: 205 },
         },
         RIGHT: {
@@ -116,11 +123,14 @@ export const mockIntersections: Intersection[][] = [
         "180": { position: 160 },
         "270": { position: 284 },
       },
+      width: 40,
       x: 100,
       y: 200,
     },
     {
+      claims: [],
       duration: 300,
+      height: 20,
       isAvenueGreen: true,
       stopLine: {
         "0": { position: 80 },
@@ -128,12 +138,12 @@ export const mockIntersections: Intersection[][] = [
         "180": { position: 120 },
         "270": { position: 310 },
       },
-      timer: 276,
+      timer: 120,
       turningPoints: {
         LEFT: {
-          "0": { x: 113, y: 310 },
-          "90": { x: 108, y: 295 },
-          "180": { x: 123, y: 290 },
+          "0": { x: 115, y: 310 },
+          "90": { x: 100, y: 295 },
+          "180": { x: 80, y: 290 },
           "270": { x: 103, y: 305 },
         },
         RIGHT: {
@@ -149,13 +159,16 @@ export const mockIntersections: Intersection[][] = [
         "180": { position: 160 },
         "270": { position: 324 },
       },
+      width: 40,
       x: 100,
       y: 300,
     },
   ],
   [
     {
+      claims: [],
       duration: 300,
+      height: 20,
       isAvenueGreen: false,
       stopLine: {
         "0": { position: 180 },
@@ -163,12 +176,12 @@ export const mockIntersections: Intersection[][] = [
         "180": { position: 220 },
         "270": { position: 110 },
       },
-      timer: 249,
+      timer: 120,
       turningPoints: {
         LEFT: {
-          "0": { x: 213, y: 110 },
-          "90": { x: 208, y: 95 },
-          "180": { x: 223, y: 90 },
+          "0": { x: 215, y: 110 },
+          "90": { x: 200, y: 95 },
+          "180": { x: 180, y: 90 },
           "270": { x: 203, y: 105 },
         },
         RIGHT: {
@@ -184,11 +197,14 @@ export const mockIntersections: Intersection[][] = [
         "180": { position: 284 },
         "270": { position: 160 },
       },
+      width: 40,
       x: 200,
       y: 100,
     },
     {
+      claims: [],
       duration: 300,
+      height: 20,
       isAvenueGreen: true,
       stopLine: {
         "0": { position: 180 },
@@ -196,12 +212,12 @@ export const mockIntersections: Intersection[][] = [
         "180": { position: 220 },
         "270": { position: 210 },
       },
-      timer: 29,
+      timer: 120,
       turningPoints: {
         LEFT: {
-          "0": { x: 213, y: 210 },
-          "90": { x: 208, y: 195 },
-          "180": { x: 223, y: 190 },
+          "0": { x: 215, y: 210 },
+          "90": { x: 200, y: 195 },
+          "180": { x: 180, y: 190 },
           "270": { x: 203, y: 205 },
         },
         RIGHT: {
@@ -217,11 +233,14 @@ export const mockIntersections: Intersection[][] = [
         "180": { position: 284 },
         "270": { position: 284 },
       },
+      width: 40,
       x: 200,
       y: 200,
     },
     {
+      claims: [],
       duration: 300,
+      height: 20,
       isAvenueGreen: false,
       stopLine: {
         "0": { position: 180 },
@@ -229,12 +248,12 @@ export const mockIntersections: Intersection[][] = [
         "180": { position: 220 },
         "270": { position: 310 },
       },
-      timer: 98,
+      timer: 120,
       turningPoints: {
         LEFT: {
-          "0": { x: 213, y: 310 },
-          "90": { x: 208, y: 295 },
-          "180": { x: 223, y: 290 },
+          "0": { x: 215, y: 310 },
+          "90": { x: 200, y: 295 },
+          "180": { x: 180, y: 290 },
           "270": { x: 203, y: 305 },
         },
         RIGHT: {
@@ -250,13 +269,16 @@ export const mockIntersections: Intersection[][] = [
         "180": { position: 284 },
         "270": { position: 324 },
       },
+      width: 40,
       x: 200,
       y: 300,
     },
   ],
   [
     {
+      claims: [],
       duration: 300,
+      height: 20,
       isAvenueGreen: true,
       stopLine: {
         "0": { position: 280 },
@@ -264,12 +286,12 @@ export const mockIntersections: Intersection[][] = [
         "180": { position: 320 },
         "270": { position: 110 },
       },
-      timer: 100,
+      timer: 120,
       turningPoints: {
         LEFT: {
-          "0": { x: 313, y: 110 },
-          "90": { x: 308, y: 95 },
-          "180": { x: 323, y: 90 },
+          "0": { x: 315, y: 110 },
+          "90": { x: 300, y: 95 },
+          "180": { x: 280, y: 90 },
           "270": { x: 303, y: 105 },
         },
         RIGHT: {
@@ -285,11 +307,14 @@ export const mockIntersections: Intersection[][] = [
         "180": { position: 324 },
         "270": { position: 160 },
       },
+      width: 40,
       x: 300,
       y: 100,
     },
     {
+      claims: [],
       duration: 300,
+      height: 20,
       isAvenueGreen: false,
       stopLine: {
         "0": { position: 280 },
@@ -297,12 +322,12 @@ export const mockIntersections: Intersection[][] = [
         "180": { position: 320 },
         "270": { position: 210 },
       },
-      timer: 167,
+      timer: 120,
       turningPoints: {
         LEFT: {
-          "0": { x: 313, y: 210 },
-          "90": { x: 308, y: 195 },
-          "180": { x: 323, y: 190 },
+          "0": { x: 315, y: 210 },
+          "90": { x: 300, y: 195 },
+          "180": { x: 280, y: 190 },
           "270": { x: 303, y: 205 },
         },
         RIGHT: {
@@ -318,11 +343,14 @@ export const mockIntersections: Intersection[][] = [
         "180": { position: 324 },
         "270": { position: 284 },
       },
+      width: 40,
       x: 300,
       y: 200,
     },
     {
+      claims: [],
       duration: 300,
+      height: 20,
       isAvenueGreen: true,
       stopLine: {
         "0": { position: 280 },
@@ -330,12 +358,12 @@ export const mockIntersections: Intersection[][] = [
         "180": { position: 320 },
         "270": { position: 310 },
       },
-      timer: 233,
+      timer: 120,
       turningPoints: {
         LEFT: {
-          "0": { x: 313, y: 310 },
-          "90": { x: 308, y: 295 },
-          "180": { x: 323, y: 290 },
+          "0": { x: 315, y: 310 },
+          "90": { x: 300, y: 295 },
+          "180": { x: 280, y: 290 },
           "270": { x: 303, y: 305 },
         },
         RIGHT: {
@@ -351,6 +379,7 @@ export const mockIntersections: Intersection[][] = [
         "180": { position: 324 },
         "270": { position: 324 },
       },
+      width: 40,
       x: 300,
       y: 300,
     },

@@ -19,11 +19,11 @@ export const mapConfig: MapConfig = {
   bounds: { maxX: -1, maxY: -1, minX: 0, minY: 0 },
   cols: 6,
   halfAve: 22,
-  halfSt: 14,
+  halfSt: 11,
   padding: 60,
   rows: 6,
   streetSpacing: 160,
-  streetWidth: 28,
+  streetWidth: 22,
   worldHeight: -1,
   worldWidth: -1,
 };
@@ -44,3 +44,6 @@ export const COLOURS = {
   text: "#9ca3af",
   whiteLines: "rgba(255, 255, 255, 0.8)",
 };
+
+export const LANE_WIDTH = 11;
+export const LANE_HALF_WIDTH = LANE_WIDTH / 2;

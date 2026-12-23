@@ -1,7 +1,7 @@
 import type { AngleValue } from "../cars/spawn";
 import type { Coordinate, TurningPoints } from "../state";
 
-import { ANGLE, isAngleValue } from "../cars/spawn";
+import { ANGLE, isHeadingValue } from "../cars/spawn";
 import { TurningDirection } from "../state";
 
 interface Offset {
@@ -20,7 +20,7 @@ const LEFT_TURN: OffsetTable = {
 
 const LEFT_TURN_PADDING: OffsetTable = {
   [ANGLE.east]: { dx: 0, dy: 0 },
-  [ANGLE.north]: { dx: 8, dy: 0 },
+  [ANGLE.north]: { dx: 0, dy: 0 },
   [ANGLE.south]: { dx: 8, dy: 0 },
   [ANGLE.west]: { dx: 0, dy: 0 },
 };
@@ -88,7 +88,7 @@ function generateTurningPoint(
   avenueWidth: number,
   streetWidth: number
 ): Coordinate {
-  if (!isAngleValue(angle)) {
+  if (!isHeadingValue(angle)) {
     throw new Error(`Unsupported angle: ${String(angle)}`);
   }
 

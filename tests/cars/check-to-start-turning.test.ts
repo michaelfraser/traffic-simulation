@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { checkToStartTurning } from "../../src/cars/check-to-start-turning";
 import { ANGLE } from "../../src/cars/spawn";
 import { type MapConfig } from "../../src/config";
-import { getStopLinePosition } from "../../src/intersection/calculate-speed-at-traffic-light";
+import { getStopLinePosition } from "../../src/intersection/calculate-speed-at-intersection";
 import { type Car, type State, TurningDirection } from "../../src/state";
 import { assertTurningDirection, isOnAvenue } from "../../src/utils/utils";
 import {
@@ -12,8 +12,7 @@ import {
   mockState as mockStateAlias,
 } from "./mocks";
 
-// Mock the dependencies so we can control their outputs easily
-vi.mock("../../src/intersection/calculate-speed-at-traffic-light", () => ({
+vi.mock("../../src/intersection/calculate-speed-at-intersection", () => ({
   getStopLinePosition: vi.fn(),
 }));
 

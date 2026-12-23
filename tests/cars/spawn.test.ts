@@ -4,7 +4,7 @@ import type { State } from "../../src/state";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { __testResetSpawnTimer, ANGLE, spawnCars } from "../../src/cars/spawn";
-import { mockCar, mockMapConfig as mockMapConfigAlias, mockState as mockStateAlias } from "./mocks";
+import { mockCar, mockIntersections, mockMapConfig as mockMapConfigAlias, mockState as mockStateAlias } from "./mocks";
 
 interface SpawnCase {
   colour: string;
@@ -84,7 +84,7 @@ describe("spawnCars", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockMapConfig = { ...mockMapConfigAlias };
-    mockState = { ...mockStateAlias, cars: [] };
+    mockState = { ...mockStateAlias, cars: [], intersections: mockIntersections };
   });
 
   afterEach(() => {

@@ -1,7 +1,8 @@
 import type { MapConfig } from "../config";
 
-import { initialiseTurning, type State } from "../state";
-import { getRandomRoad, isRandomChoice, isTravellingEast } from "../utils/utils";
+import { createInitialTurning, type State } from "../state";
+import { getIntersection, getRandomRoad, isRandomChoice, isTravellingEast } from "../utils/utils";
+import { getCarLane } from "./car-lane";
 
 export interface Road {
   index: number;
@@ -16,23 +17,28 @@ type SpawnProps = Pick<
   "angle" | "avenueIndex" | "colour" | "destination" | "streetIndex" | "x" | "y"
 >;
 
-export const ANGLE = {
+export const HEADING = {
   east: 0,
   north: 90,
   south: 270,
   west: 180,
 } as const;
 
-export type AngleValue = (typeof ANGLE)[keyof typeof ANGLE];
-type Direction = keyof typeof ANGLE;
+export type Heading = (typeof HEADING)[keyof typeof HEADING];
 
-const ANGLE_VALUES: readonly number[] = Object.values(ANGLE);
+type Direction = keyof typeof HEADING;
 
-export function isAngleValue(angle: number): angle is AngleValue {
-  return ANGLE_VALUES.includes(angle);
+const HEADING_VALUES: readonly number[] = Object.values(HEADING);
+
+export function isHeadingValue(angle: number): boolean {
+  return HEADING_VALUES.includes(angle);
 }
 
-const CAR_SPECS = {
+// TODO @deprecated
+export const ANGLE = HEADING;
+export type AngleValue = (typeof ANGLE)[keyof typeof ANGLE];
+
+export const CAR_SPECS = {
   length: 8,
   speed: 2,
   width: 4,
@@ -133,14 +139,18 @@ export function spawnCars(
 
   for (let i = 0; i < count; i++) {
     const car = trySpawnCar(state, mapConfig);
-    if (car) state.cars.push(car);
+    if (car) {
+      car.laneIndex = getCarLane(mapConfig, car, getIntersection(state, car.avenueIndex, car.streetIndex));
+      state.cars.push(car);
+    }
   }
 }
 
 function createCar(spawnProps: SpawnProps): Car {
   return {
     id: nextCarId++,
-    turning: initialiseTurning,
+    laneIndex: -1,
+    turning: createInitialTurning(),
     ...spawnProps,
     ...CAR_SPECS,
   };

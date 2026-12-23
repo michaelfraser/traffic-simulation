@@ -34,7 +34,7 @@ export function findCarAhead(cars: Car[], car: Car): CarAhead | undefined {
     const axisPosition = isAvenue ? car.x - other.x : car.y - other.y;
     if (Math.abs(axisPosition) >= laneTolerance) continue;
 
-    const along = isAvenue ? other.y - car.y : other.x - car.x;
+    const along = isAvenue ? (other.y - car.y) : (other.x - car.x);
     const distAhead = along * direction;      // positive = in front
     if (distAhead < 0) continue;        // behind us
 

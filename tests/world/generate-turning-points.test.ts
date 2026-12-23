@@ -11,7 +11,7 @@ const ARGS = [100, 200, 40, 20] as const; // x, y, avenueWidth, streetWidth
 const EXPECTED: Record<Turn, Record<keyof typeof ANGLE, Coordinate>> = {
   [TurningDirection.LEFT]: {
     east: { x: 115, y: 210 },
-    north: { x: 108, y: 195 },
+    north: { x: 100, y: 195 },
     south: { x: 103, y: 205 },
     west: { x: 80, y: 190 },
   },

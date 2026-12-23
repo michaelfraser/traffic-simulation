@@ -13,7 +13,7 @@
     "typecheck": "tsc --noEmit",
     "build-dev": "vite build --base=/",
     "preview": "vite preview",
-    "test": "vitest",
+    "test": "vitest --bail=1",
     "test:run": "vitest run",
     "test:coverage": "vitest run --coverage",
     "lint": "eslint .",

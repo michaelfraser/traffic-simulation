@@ -1,9 +1,11 @@
-import type { AngleValue, Road } from "../cars/spawn";
-import type { Intersection, State } from "../state";
+import type { AngleValue, Heading, Road } from "../cars/spawn";
+import type { Car, Intersection, State } from "../state";
 
-import { ANGLE } from "../cars/spawn";
+import { HEADING } from "../cars/spawn";
 import { IntersectionNotFoundError } from "../errors/errors";
 import { TurningDirection } from "../state";
+
+export type CarId = Car["id"];
 
 export function assertTurningDirection(turningDirection: TurningDirection) {
   return turningDirection === TurningDirection.LEFT || turningDirection === TurningDirection.RIGHT;
@@ -20,6 +22,10 @@ export function getIntersection(
     return intersection;
   }
   throw new IntersectionNotFoundError(avenueIndex, streetIndex);
+}
+
+export function getIntersectionA(state: State, car: Car) {
+ return getIntersection(state, car.avenueIndex, car.streetIndex)
 }
 
 export function getNewAngle(
@@ -61,8 +67,14 @@ export function isAvenueTrafficLightGreen(
   return intersection.isAvenueGreen;
 }
 
+/** is the car travelling on an avenue */
 export function isOnAvenue(angle: number): boolean {
-  return angle === ANGLE.north || angle === ANGLE.south;
+  return angle === HEADING.north || angle === HEADING.south;
+}
+
+/** is the car travelling in a positive cartesian direction */
+export function isPositiveDirection(angle: Heading): boolean {
+  return angle === HEADING.north || angle === HEADING.east;
 }
 
 export function isRandomChoice(): boolean {
@@ -81,10 +93,13 @@ export function normaliseDecrement(value: number): number {
   return value - 1;
 }
 
-
 export function normaliseIncrement(value: number, limit: number): number {
   if (value >= limit) {
     return limit;
   }
   return value + 1;
+}
+
+export function normalize(deg: number) {
+  return ((deg % 360) + 360) % 360;
 }

@@ -4,16 +4,10 @@ import { describe, expect, it } from "vitest";
 
 import { IntersectionNotFoundError } from "../../src/errors/errors";
 import { isAvenueTrafficLightGreen } from "../../src/utils/utils";
+import { mockState } from "../cars/mocks";
 
 describe("isAvenueTrafficLightGreen", () => {
-  const state: State = {
-    avenuesX: new Float32Array(),
-    cars: [],
-    intersections: [],
-    lightPhase: 0,
-    lightTimer: 0,
-    streetsY: new Float32Array(),
-  };
+  const state: State = { ...mockState};
 
   it("throws an error when the 1st dimension index is does not have an intersection", () => {
     expect(() => isAvenueTrafficLightGreen(state, 0, 4)).toThrow(new IntersectionNotFoundError(0,4));

@@ -1,5 +1,6 @@
 import type { Car, MapState, State } from "../state";
 
+import { CAR_SPECS } from "../cars/spawn";
 import { COLOURS } from "../config";
 import { assertTurningDirection, getSign } from "../utils/utils";
 
@@ -16,8 +17,13 @@ export function renderCars(state: State, mapState: MapState): void {
   const viewMinY = -mapState.panY;
   const viewMaxY = -mapState.panY + worldViewportHeight;
 
-  // Add a buffer (in world units) so cars don't pop in abruptly at the screen edge
+  /** Add a buffer (in world units) so cars don't pop in abruptly at the screen edge */
   const buffer = 100;
+  const base = ctx.getTransform();
+  const showLights = Math.hypot(base.a, base.b) >= 1; // at least 1px per light
+
+  const halfL = CAR_SPECS.length / 2;
+  const halfW = CAR_SPECS.width / 2;
 
   for (const car of cars) {
     // Skip rendering cars that are completely outside the current camera view
@@ -30,12 +36,10 @@ export function renderCars(state: State, mapState: MapState): void {
       continue;
     }
 
-    ctx.save();
+    ctx.setTransform(base);
     ctx.translate(car.x, car.y);
     ctx.rotate((getRenderAngle(car) * Math.PI) / 180);
 
-    const halfL = car.length / 2;
-    const halfW = car.width / 2;
 
     // Vehicle Body
     ctx.fillStyle = car.colour;
@@ -43,18 +47,19 @@ export function renderCars(state: State, mapState: MapState): void {
     ctx.roundRect(-halfL, -halfW, car.length, car.width, 1.5);
     ctx.fill();
 
-    // Headlights
-    ctx.fillStyle = COLOURS.headlights;
-    ctx.fillRect(halfL - 1, -halfW + 0.5, 1, 1);
-    ctx.fillRect(halfL - 1, halfW - 1.5, 1, 1);
+    if (showLights) {
+      // Headlights
+      ctx.fillStyle = COLOURS.headlights;
+      ctx.fillRect(halfL - 1, -halfW + 0.5, 1, 1);
+      ctx.fillRect(halfL - 1, halfW - 1.5, 1, 1);
 
-    // Taillights
-    ctx.fillStyle = COLOURS.taillights;
-    ctx.fillRect(-halfL, -halfW + 0.5, 1, 1);
-    ctx.fillRect(-halfL, halfW - 1.5, 1, 1);
-
-    ctx.restore();
+      // Taillights
+      ctx.fillStyle = COLOURS.taillights;
+      ctx.fillRect(-halfL, -halfW + 0.5, 1, 1);
+      ctx.fillRect(-halfL, halfW - 1.5, 1, 1);
+    }
   }
+  ctx.setTransform(base);
 }
 
 function getRenderAngle(car: Car): number {
