@@ -6,6 +6,31 @@ import { generateTurningPoints } from "./generate-turning-points";
 
 export const DEFAULT_LIGHT_DURATION = 300;
 
+export function createIntersections(state: State, mapConfig: MapConfig): void {
+  state.intersections = [];
+
+  state.avenuesX.forEach((x, a) => {
+    const row: Intersection[] = [];
+    state.streetsY.forEach((y, s) => {
+      const axisPositions = generateAxisPositions(state, mapConfig, a,s);
+      row.push({
+        claims: [],
+        duration: 300,
+        height: mapConfig.streetWidth,
+        isAvenueGreen: (a + s) % 2 === 0,
+        stopLine: axisPositions.stopline,
+        timer: Math.floor(Math.random() * 300),
+        turningPoints: generateTurningPoints(x, y, mapConfig.avenueWidth, mapConfig.streetWidth),
+        turnZone: axisPositions.turnzone,
+        width: mapConfig.avenueWidth,
+        x,
+        y,
+      });
+    });
+    state.intersections.push(row);
+  });
+}
+
 export function setupGrid(state: State, mapConfig: MapConfig): void {
   setupWorldDimensions(mapConfig);
   createRoads(state, mapConfig);
@@ -44,28 +69,6 @@ export function updateTrafficLights(state: State): void {
         light.isAvenueGreen = !light.isAvenueGreen;
       }
     });
-  });
-}
-
-function createIntersections(state: State, mapConfig: MapConfig): void {
-  state.intersections = [];
-
-  state.avenuesX.forEach((x, a) => {
-    const row: Intersection[] = [];
-    state.streetsY.forEach((y, s) => {
-      const axisPositions = generateAxisPositions(state, mapConfig, a,s);
-      row.push({
-        duration: 300,
-        isAvenueGreen: (a + s) % 2 === 0,
-        stopLine: axisPositions.stopline,
-        timer: Math.floor(Math.random() * 300),
-        turningPoints: generateTurningPoints(x, y, mapConfig.avenueWidth, mapConfig.streetWidth),
-        turnZone: axisPositions.turnzone,
-        x,
-        y,
-      });
-    });
-    state.intersections.push(row);
   });
 }
 
