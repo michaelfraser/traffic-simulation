@@ -25,4 +25,3 @@ export function stoppedCar(intersection: Intersection, alongRearGap: number, o: 
 export const minX = (i: Intersection) => i.x - i.width / 2;
 export const minY = (i: Intersection) => i.y - i.height / 2;
 const maxX = (i: Intersection) => i.x + i.width / 2;
-const maxY = (i: Intersection) => i.y + i.height / 2;
