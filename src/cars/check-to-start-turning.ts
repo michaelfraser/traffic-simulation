@@ -1,7 +1,7 @@
 import type { MapConfig } from "../config";
 import type { Car, State } from "../state";
 
-import { getStopLinePosition } from "../intersection/calculate-speed-at-traffic-light";
+import { getStopLinePosition } from "../intersection/calculate-speed-at-intersection";
 import { assertTurningDirection, isOnAvenue } from "../utils/utils";
 import { ANGLE } from "./spawn";
 
