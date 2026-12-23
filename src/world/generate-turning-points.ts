@@ -1,7 +1,7 @@
 import type { AngleValue } from "../cars/spawn";
 import type { Coordinate, TurningPoints } from "../state";
 
-import { ANGLE, isAngleValue } from "../cars/spawn";
+import { ANGLE, isHeadingValue } from "../cars/spawn";
 import { TurningDirection } from "../state";
 
 interface Offset {
@@ -88,7 +88,7 @@ function generateTurningPoint(
   avenueWidth: number,
   streetWidth: number
 ): Coordinate {
-  if (!isAngleValue(angle)) {
+  if (!isHeadingValue(angle)) {
     throw new Error(`Unsupported angle: ${String(angle)}`);
   }
 
