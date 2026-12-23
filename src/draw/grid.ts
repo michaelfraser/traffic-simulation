@@ -73,16 +73,16 @@ function drawIntersectionsAndCrosswalks(
   }
 
   ctx.strokeStyle = COLOURS.whiteLines;
-  ctx.lineWidth = 2.5 / mapState.scale;
+  ctx.lineWidth = 1 / mapState.scale;
   ctx.beginPath();
 
-  for (const y of streetsY) {
-    const yBottom = y - halfSt; // Lower edge
-    const yTop = y + halfSt; // Higher edge (Top)
+  for (const x of avenuesX) {
+    const xLeft = x - halfAve;
+    const xRight = x + halfAve;
 
-    for (const x of avenuesX) {
-      const xLeft = x - halfAve;
-      const xRight = x + halfAve;
+    for (const y of streetsY) {
+      const yBottom = y - halfSt;
+      const yTop = y + halfSt;
 
       // Top line
       ctx.moveTo(xLeft, yTop);
