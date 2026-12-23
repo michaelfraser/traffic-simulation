@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { carAheadConstraint } from "../../src/cars/car-ahead-constraint";
 import { moveCars } from "../../src/cars/move-cars";
 import { ANGLE } from "../../src/cars/spawn";
-import { calculateSpeedAtTrafficLight } from "../../src/intersection/calculate-speed-at-traffic-light";
+import { calculateSpeedAtIntersection } from "../../src/intersection/calculate-speed-at-intersection";
 import {
   mockCar as mockCarDefault,
   mockMapConfig as mockMapConfigDefault,
@@ -18,8 +18,8 @@ vi.mock("../../src/cars/car-ahead-constraint", () => ({
   carAheadConstraint: vi.fn(),
 }));
 
-vi.mock("../../src/intersection/calculate-speed-at-traffic-light", () => ({
-  calculateSpeedAtTrafficLight: vi.fn(),
+vi.mock("../../src/intersection/calculate-speed-at-intersection", () => ({
+  calculateSpeedAtIntersection: vi.fn(),
 }));
 
 interface MoveCarCase {
@@ -136,7 +136,7 @@ describe("Move Cars", () => {
   }) => {
     let observedCarSpeed = -1;
 
-    vi.mocked(calculateSpeedAtTrafficLight).mockImplementation((_state, _config, car) => {
+    vi.mocked(calculateSpeedAtIntersection).mockImplementation((_state, car) => {
       observedCarSpeed = car.speed;
       return lightSpeed;
     });
@@ -156,7 +156,7 @@ describe("Move Cars", () => {
     const expectedY = startY + Math.sin(rad) * expectedFinalSpeed;
 
     expect(observedCarSpeed).toBe(expectedSpeedDuringCalc);
-    expect(calculateSpeedAtTrafficLight).toHaveBeenCalledTimes(1);
+    expect(calculateSpeedAtIntersection).toHaveBeenCalledTimes(1);
     expect(carAheadConstraint).toHaveBeenCalledTimes(1);
     expect(updatedCar.speed).toBe(expectedFinalSpeed);
     expect(updatedCar.x).toBe(expectedX);
