@@ -17,23 +17,28 @@ type SpawnProps = Pick<
   "angle" | "avenueIndex" | "colour" | "destination" | "streetIndex" | "x" | "y"
 >;
 
-export const ANGLE = {
+export const HEADING = {
   east: 0,
   north: 90,
   south: 270,
   west: 180,
 } as const;
 
-export type AngleValue = (typeof ANGLE)[keyof typeof ANGLE];
-type Direction = keyof typeof ANGLE;
+export type Heading = (typeof HEADING)[keyof typeof HEADING];
 
-const ANGLE_VALUES: readonly number[] = Object.values(ANGLE);
+type Direction = keyof typeof HEADING;
 
-export function isAngleValue(angle: number): angle is AngleValue {
-  return ANGLE_VALUES.includes(angle);
+const HEADING_VALUES: readonly number[] = Object.values(HEADING);
+
+export function isHeadingValue(angle: number): boolean {
+  return HEADING_VALUES.includes(angle);
 }
 
-const CAR_SPECS = {
+// TODO @deprecated
+export const ANGLE = HEADING;
+export type AngleValue = (typeof ANGLE)[keyof typeof ANGLE];
+
+export const CAR_SPECS = {
   length: 8,
   speed: 2,
   width: 4,
