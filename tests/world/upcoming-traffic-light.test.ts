@@ -14,10 +14,6 @@ vi.mock("../../src/utils/utils", () => ({
   isTravellingEast: vi.fn(),
 }));
 
-vi.mock("../../src/intersection/is-exit-grid-locked", () => ({
-  isIntersectionExitGridLocked: vi.fn(),
-}));
-
 describe("Traffic Light Info & Index Calculations", () => {
   let mockCar: Car;
   let mockState: State;
