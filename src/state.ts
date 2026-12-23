@@ -1,6 +1,7 @@
 // TODO:  Move types into a new file strucutre
 
-import type { AngleValue } from "./cars/spawn";
+import type { Heading } from "./cars/spawn";
+import type { Claim } from "./intersection/utils";
 
 export enum Turn {
   LEFT = "LEFT",
@@ -17,10 +18,12 @@ export enum TurningDirection {
 export interface AxisPosition {
   position: number;
 }
+
 export type AxisPositions = Record<"stopline" | "turnzone", AngleAxisPositionMap>;
 
 export interface Car {
-  angle: AngleValue;
+  // TODO: rename to heading
+  angle: Heading;
   avenueIndex: number;
   colour: string;
   destination: { avenueIndex: number; streetIndex: number };
@@ -41,14 +44,17 @@ export interface Coordinate {
 }
 
 export interface Intersection {
+  claims: Claim[];
   // TODO remove x,y below
   // centrePoint: Coordinate;
   duration: number;
+  height: number;
   isAvenueGreen: boolean;
   stopLine: AngleAxisPositionMap;
   timer: number;
   turningPoints: TurningPoints;
   turnZone: AngleAxisPositionMap;
+  width: number;
   x: number;
   y: number;
 }
@@ -64,6 +70,7 @@ export interface MapState {
 export interface State {
   avenuesX: Float32Array;
   cars: Car[];
+  carsById: Map<Car["id"], Car>;
   intersections: Intersection[][];
   lightPhase: number; // 0 or 1, representing the alternating phase
   lightTimer: number;
@@ -81,7 +88,7 @@ export interface Turning {
 
 export type TurningPoints = Partial<Record<TurningDirection, AngleMap>>;
 
-type AngleAxisPositionMap = Partial<Record<AngleValue, AxisPosition>>;
+type AngleAxisPositionMap = Partial<Record<Heading, AxisPosition>>;
 
 type AngleMap = Partial<Record<number, Coordinate>>;
 
@@ -103,6 +110,7 @@ export function initialiseMapState(canvas: HTMLCanvasElement): MapState {
 export const state: State = {
   avenuesX: new Float32Array(),
   cars: [],
+  carsById: new Map(),
   intersections: [],
   lightPhase: 0,
   lightTimer: 0,
@@ -111,11 +119,27 @@ export const state: State = {
 
 export function createInitialTurning(): Turning {
   return {
-  center: undefined,
-  direction: TurningDirection.DEFAULT,
-  isDecisionMade: false,
-  isTurning: false,
-  radius: undefined,
-  turnProgressAngle: 0
-  }
-};
+    center: undefined,
+    direction: TurningDirection.DEFAULT,
+    isDecisionMade: false,
+    isTurning: false,
+    radius: undefined,
+    turnProgressAngle: 0,
+  };
+}
+
+export function createTurningLeft(): Turning {
+  return {
+    ...createInitialTurning(),
+    direction: TurningDirection.LEFT,
+    isDecisionMade: true,
+  };
+}
+
+export function createTurningRight(): Turning {
+  return {
+    ...createInitialTurning(),
+    direction: TurningDirection.RIGHT,
+    isDecisionMade: true,
+  };
+}
