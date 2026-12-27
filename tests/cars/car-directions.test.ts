@@ -4,7 +4,7 @@ import type { Car, State } from "../../src/state";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { updateCarDirections } from "../../src/cars/car-directions";
-import { getCarLane } from "../../src/cars/car-lane";
+import { getCarLane } from "../../src/cars/lane-centre-position";
 import { ANGLE } from "../../src/cars/spawn";
 import { IntersectionNotFoundError } from "../../src/errors/errors";
 import { TurningDirection } from "../../src/state";
@@ -16,7 +16,7 @@ import {
   mockState as mockStateAlias,
 } from "./mocks";
 
-vi.mock("../../src/cars/car-lane", () => ({
+vi.mock("../../src/cars/lane-centre-position", () => ({
   getCarLane: vi.fn(),
 }));
 
