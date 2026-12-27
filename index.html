@@ -158,6 +158,31 @@
       </div>
     </div>
 
+    <!-- Resume Modal -->
+    <div
+      id="resume-modal"
+      class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+    >
+      <div
+        class="w-full max-w-sm rounded-2xl bg-zinc-900 border border-zinc-800 p-6 shadow-2xl shadow-black/50"
+      >
+        <h2 id="modal-title" class="text-lg font-semibold text-zinc-100">Simulation Paused</h2>
+        <p id="modal-message" class="mt-2 text-sm text-zinc-400"></p>
+        <div class="mt-6 flex justify-end">
+          <button
+            id="btn-resume"
+            type="button"
+            class="rounded-xl bg-emerald-500 px-4 py-2 text-sm font-medium text-white shadow-lg shadow-emerald-500/20 hover:bg-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-offset-2 focus:ring-offset-zinc-900 transition-all duration-150"
+          >
+            Resume
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- Main Canvas Element -->
     <div id="canvas-container">
       <canvas id="grid-canvas"></canvas>
