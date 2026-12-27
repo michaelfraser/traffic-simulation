@@ -16,7 +16,7 @@ export interface WindowDebugContext {
 
 declare global {
   interface Window {
-    getCars: (angle: Heading, avenueIndex: number, streetIndex: number, range: number) => void;
+    getCars: (heading: Heading, avenueIndex: number, streetIndex: number, range: number) => void;
     state: State;
     toggleAnimation: () => void;
     zoomIn: (scale: number) => void;
@@ -95,7 +95,7 @@ function getCars(heading: Heading, avenueIndex: number, streetIndex: number, mar
   const { byPosition, xFrom, xTo, yFrom, yTo } = config;
 
   console.log(`intersection centre x: ${String(ix)}, y:${String(iy)}`);
-  console.log(`range x: ${String(xFrom)}, x:${String(xTo)}, y:${String(yFrom)}, y:${String(yTo)}`);
+  console.log(`range ${String(xFrom)} < x < x:${String(xTo)} and ${String(yFrom)} < y < y:${String(yTo)}`);
 
   return window.state.cars
     .filter((c) => c.x > xFrom && c.x < xTo && c.y > yFrom && c.y < yTo)
