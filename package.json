@@ -8,6 +8,7 @@
     "npm": ">=11.0.0"
   },
   "scripts": {
+    "ci": "npm run lint && npm run typecheck && npm run test",
     "dev": "vite",
     "build": "vite build",
     "typecheck": "tsc --noEmit",
