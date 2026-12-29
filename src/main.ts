@@ -4,7 +4,8 @@ import type { MapState, State } from "./state";
 import { updateCarDirections } from "./cars/car-directions";
 import { updateCarRoadIndexes } from "./cars/car-road-indexes";
 import { stepLaneChanges } from "./cars/change-lane";
-import { createLaneChangeScheduler } from "./cars/change-lane-scheduler";
+import { createChangeLaneScheduler } from "./cars/change-lane-scheduler";
+import { ChangeLaneTracker } from "./cars/change-lane-tracker";
 import { moveCars } from "./cars/move-cars";
 import { removeOutOfBoundsCars } from "./cars/remove-out-of-bounds-cars";
 import { getSeedCars } from "./cars/seed";
@@ -49,13 +50,14 @@ export let frameCount = 0;
 const MAX_FRAMES = 10000;
 const TARGET_FPS = 1000; // Adjust for debugging (e.g., 1, 5, 15)
 const FRAME_INTERVAL_MS = 1000 / TARGET_FPS;
-const laneChangeScheduler = createLaneChangeScheduler();
+const changeLaneScheduler = createChangeLaneScheduler();
+const changeLaneTracker = new ChangeLaneTracker();
 
 let activeState: null | State = null;
 let activeMapState: MapState | null = null;
 let activeMapConfig: MapConfig | null = null;
 let lastStepTime = 0;
-let seedCars = true;
+let generateSeedCars = true;
 let activeFrameCap: null | number = MAX_FRAMES;
 let isAnimationPaused = false;
 
@@ -106,18 +108,18 @@ function stepFrame(
     lastStepTime = now - ((now - lastStepTime) % FRAME_INTERVAL_MS);
 
     renderFrame(state, mapState, mapConfig);
-    if (seedCars) {
+    if (generateSeedCars) {
       state.cars = getSeedCars();
-      seedCars = false;
+      generateSeedCars = false;
     }
     spawnCars(state, mapConfig);
     updateTrafficLights(state);
     state.carsById = new Map(state.cars.map((c) => [c.id, c]));
     moveCars(state, mapConfig);
+    stepLaneChanges(state, changeLaneScheduler, changeLaneTracker);
     removeOutOfBoundsCars(state, mapConfig);
-    updateCarDirections(state, mapConfig);
+    updateCarDirections(state, mapConfig, changeLaneScheduler);
     updateCarRoadIndexes(state, mapConfig);
-    stepLaneChanges(state, laneChangeScheduler);
 
     frameCount++;
   }
@@ -141,7 +143,7 @@ document.addEventListener("DOMContentLoaded", () => {
   setupCanvas(state, mapState, mapConfig);
 
   if (import.meta.env.DEV) {
-    installDebugTools({ mapConfig, mapState, state });
+    installDebugTools({ changeLaneScheduler, changeLaneTracker, mapConfig, mapState, state });
   }
 
   try {

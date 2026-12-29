@@ -1,10 +1,9 @@
 import type { Car } from "../state";
 
-import { mapConfig } from "../config";
-import { state } from "../state";
-import { createInitialTurning, TurningDirection } from "../state";
+import { LANE_HALF_WIDTH, mapConfig } from "../config";
+import { createInitialTurning, state, TurningDirection } from "../state";
 import { getIntersection } from "../utils/utils";
-import { getCarLane } from "./car-lane";
+import { getCarLane } from "./lane-centre-position";
 import { ANGLE } from "./spawn";
 
 let id = 0;
@@ -13,6 +12,7 @@ export function getSeedCars(): Car[] {
   const cars = [];
   const LEFT = TurningDirection.LEFT;
   const RIGHT = TurningDirection.RIGHT;
+  const DEFAULT = TurningDirection.DEFAULT;
 
   const car: Car = {
     angle: ANGLE.east,
@@ -27,7 +27,7 @@ export function getSeedCars(): Car[] {
     turning: createInitialTurning(),
     width: 4,
     x: 20,
-    y: 205 + mapConfig.halfSt / 2,
+    y: 220 + LANE_HALF_WIDTH,
   };
 
   const streetEastCar = { ...car };
@@ -51,10 +51,10 @@ export function getSeedCars(): Car[] {
     y: 66,
   };
 
-  cars.push(createCar({ ...streetEastCar }, LEFT));
+  cars.push(createCar({ ...streetEastCar }, DEFAULT));
+
   cars.push(createCar({ ...streetEastCar, speed: 5, x: 10 }, LEFT));
   cars.push(createCar({ ...streetEastCar, x: 0 }, RIGHT));
-
   cars.push(createCar({ ...streetWestCar }, RIGHT));
   cars.push(createCar({ ...streetWestCar, y: 56 }, RIGHT));
 
@@ -63,7 +63,7 @@ export function getSeedCars(): Car[] {
 
   cars.push(createCar({ ...avenueSouthCar, streetIndex: 4 }, RIGHT));
   cars.push(createCar({ ...avenueSouthCar, streetIndex: 3, x: 215 }, RIGHT));
-  
+
   return cars;
 }
 
@@ -72,9 +72,8 @@ function createCar(car: Car, turnDirection: TurningDirection | undefined) {
   const turningLeft = { ...turning, direction: TurningDirection.LEFT };
   const turningRight = { ...turning, direction: TurningDirection.RIGHT };
 
-  id++;
 
-  if (turnDirection === TurningDirection.LEFT) {
+ if (turnDirection === TurningDirection.LEFT) {
     turning = { ...turningLeft };
   } else if (turnDirection === TurningDirection.RIGHT) {
     turning = { ...turningRight };
@@ -82,11 +81,15 @@ function createCar(car: Car, turnDirection: TurningDirection | undefined) {
     turning = { ...car.turning, isDecisionMade: false };
   }
 
-  const laneIndex = getCarLane(mapConfig, car, getIntersection(state, car.avenueIndex, car.streetIndex)); 
+  const laneIndex = getCarLane(
+    mapConfig,
+    car,
+    getIntersection(state, car.avenueIndex, car.streetIndex)
+  );
 
   return {
     ...car,
-    id: id,
+    id: ++id,
     laneIndex: laneIndex,
     turning: { ...turning },
   };
