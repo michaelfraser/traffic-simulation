@@ -54,6 +54,8 @@ function canSkipOtherCar(car: Car, other: Car, nextRoad: NextRoad): boolean {
 
   if (car.id === other.id) return true;
 
+  if (car.laneIndex !== other.laneIndex) return true;
+
   if (
     car.avenueIndex === other.avenueIndex &&
     car.streetIndex === other.streetIndex
