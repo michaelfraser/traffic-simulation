@@ -1,8 +1,9 @@
 import type { MapConfig } from "../config";
+import type { State } from "../state";
 
-import { createInitialTurning, type State } from "../state";
+import { createInitialTurning } from "../state";
 import { getIntersection, getRandomRoad, isRandomChoice, isTravellingEast } from "../utils/utils";
-import { getCarLane } from "./car-lane";
+import { getCarLane } from "./lane-centre-position";
 
 export interface Road {
   index: number;
@@ -29,6 +30,10 @@ export type Heading = (typeof HEADING)[keyof typeof HEADING];
 type Direction = keyof typeof HEADING;
 
 const HEADING_VALUES: readonly number[] = Object.values(HEADING);
+
+export const HEADING_NAMES = Object.fromEntries(
+  Object.entries(HEADING).map(([key, value]) => [value, key])
+) as Record<Heading, keyof typeof HEADING>;
 
 export function isHeadingValue(angle: number): boolean {
   return HEADING_VALUES.includes(angle);
@@ -140,7 +145,11 @@ export function spawnCars(
   for (let i = 0; i < count; i++) {
     const car = trySpawnCar(state, mapConfig);
     if (car) {
-      car.laneIndex = getCarLane(mapConfig, car, getIntersection(state, car.avenueIndex, car.streetIndex));
+      car.laneIndex = getCarLane(
+        mapConfig,
+        car,
+        getIntersection(state, car.avenueIndex, car.streetIndex)
+      );
       state.cars.push(car);
     }
   }
@@ -153,6 +162,7 @@ function createCar(spawnProps: SpawnProps): Car {
     turning: createInitialTurning(),
     ...spawnProps,
     ...CAR_SPECS,
+    speed: 1 + Math.random(),
   };
 }
 
@@ -203,7 +213,7 @@ function trySpawnCar(state: State, mapConfig: MapConfig): Car | null {
 
     if (overlapsExistingCar(state.cars, props.x, props.y)) {
       continue;
-    } 
+    }
     return createCar(props);
   }
   return null;

@@ -2,7 +2,7 @@ import type { Intersection } from "../../src/state";
 
 import { describe, expect, it } from "vitest";
 
-import { getCarLane } from "../../src/cars/car-lane";
+import { getCarLane } from "../../src/cars/lane-centre-position";
 import { ANGLE } from "../../src/cars/spawn";
 import { getIntersection } from "../../src/utils/utils";
 import {

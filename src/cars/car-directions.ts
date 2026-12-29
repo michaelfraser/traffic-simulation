@@ -1,9 +1,10 @@
 import type { MapConfig } from "../config";
 import type { AxisPosition, Car, Intersection, State } from "../state";
+import type { ChangeLaneScheduler } from "./car.types";
 
 import { createInitialTurning, TurningDirection } from "../state";
 import { getIntersection, isOnAvenue, isPositiveDirection, isRandomChoice, isTravellingEast } from "../utils/utils";
-import { getCarLane } from "./car-lane";
+import { getCarLane } from "./lane-centre-position";
 import { ANGLE } from "./spawn";
 
 export function isCarWithinTurnZone(car: Car, stopLine: AxisPosition, turnZone: AxisPosition): boolean {
@@ -19,9 +20,9 @@ export function isCarWithinTurnZone(car: Car, stopLine: AxisPosition, turnZone: 
   return ds >= 0 && dt <= 0;
 }
 
-export function updateCarDirections(state: State, mapConfig: MapConfig): void {
+export function updateCarDirections(state: State, mapConfig: MapConfig, changeLaneScheduler: ChangeLaneScheduler): void {
   for (const car of state.cars) {
-    updateCarDirection(state, mapConfig, car);
+    updateCarDirection(state, mapConfig, changeLaneScheduler, car);
   }
 }
 
@@ -38,7 +39,7 @@ function getTurningDirection(car: Car): TurningDirection {
       return isEast ? TurningDirection.LEFT : TurningDirection.RIGHT;
     }
   } else {
-    return pick(TurningDirection.LEFT, TurningDirection.RIGHT);
+    return car.laneIndex === 0 ? TurningDirection.LEFT : TurningDirection.RIGHT;
   }
 }
 
@@ -56,11 +57,13 @@ function hasLeftCarIntersection(mapConfig: MapConfig, car: Car, stopLine: AxisPo
   return hasCarLeftIntersection;
 }
 
-function pick<T>(a: T, b: T): T {
-  return isRandomChoice() ? a : b;
-}
+function updateCarDirection(state: State, mapConfig: MapConfig, changeLaneScheduler: ChangeLaneScheduler, car: Car): void {
 
-function updateCarDirection(state: State, mapConfig: MapConfig, car: Car): void {
+  const isChangingLanes = changeLaneScheduler.activeByCarId.get(car.id);
+  if (isChangingLanes) {
+    return;
+  }
+
   const intersection: Intersection = getIntersection(state, car.avenueIndex, car.streetIndex);
 
   const stopLine = intersection.stopLine[car.angle];
@@ -69,6 +72,7 @@ function updateCarDirection(state: State, mapConfig: MapConfig, car: Car): void 
   if (!stopLine || !turnZone) {
     throw new Error(`Stop line or turn zone not found for angle ${String(car.angle)}`);
   }
+
 
   if (car.turning.isDecisionMade) {
     if (hasLeftCarIntersection(mapConfig, car, stopLine)) {

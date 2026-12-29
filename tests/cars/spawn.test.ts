@@ -29,7 +29,7 @@ const cases: SpawnCase[] = [
       x: AVENUE.value + avenueLane(config) - CAR_WIDTH,
       y: config.bounds.minY,
     }),
-    randoms: [0.1, 0.4, 0.1, 0.2], // pick=avenue, avenueIndex=1, forward=false, pick lane=one
+    randoms: [0.1, 0.4, 0.1, 0.2, 1.123], // pick=avenue, avenueIndex=1, forward=false, pick lane=one, partial speed=1.123
   },
   {
     colour: "#3b82f6",
@@ -40,7 +40,7 @@ const cases: SpawnCase[] = [
       x: AVENUE.value + avenueLane(config) + CAR_WIDTH,
       y: config.bounds.minY,
     }),
-    randoms: [0.1, 0.4, 0.1, 0.6], // pick=avenue, avenueIndex=1, forward=false, pick lane=two
+    randoms: [0.1, 0.4, 0.1, 0.6, 1.123], // pick=avenue, avenueIndex=1, forward=false, pick lane=two
   },
   {
     colour: "#10b981",
@@ -51,7 +51,7 @@ const cases: SpawnCase[] = [
       x: AVENUE.value - avenueLane(config) - CAR_WIDTH,
       y: config.bounds.maxY,
     }),
-    randoms: [0.1, 0.4, 0.6, 0.6], // pick=avenue, avenueIndex=1, forward=true, pick lane=two
+    randoms: [0.1, 0.4, 0.6, 0.6, 1.123], // pick=avenue, avenueIndex=1, forward=true, pick lane=two
   },
   {
     colour: "#ef4444",
@@ -62,7 +62,7 @@ const cases: SpawnCase[] = [
       x: config.bounds.minX,
       y: 200 + streetLane(config),
     }),
-    randoms: [0.9, 0.4, 0.6], // pick=street, streetIndex=1, pick lane=upper
+    randoms: [0.9, 0.4, 0.6, 1.123], // pick=street, streetIndex=1, pick lane=upper
   },
   {
     colour: "#f59e0b",
@@ -73,7 +73,7 @@ const cases: SpawnCase[] = [
       x: config.bounds.maxX,
       y: 100 - streetLane(config),
     }),
-    randoms: [0.9, 0.1, 0.3], // pick=street, streetIndex=0, pick lane=lower
+    randoms: [0.9, 0.1, 0.3, 1.123], // pick=street, streetIndex=0, pick lane=lower
   },
 ];
 
@@ -126,7 +126,7 @@ describe("spawnCars", () => {
       colour,
       destination: { avenueIndex: 5, streetIndex: 5 },
       length: 8,
-      speed: 2,
+      speed: 2.123,
       turning: { isDecisionMade: false, isTurning: false, turnProgressAngle: 0 },
       width: CAR_WIDTH,
       ...expected(mockMapConfig),

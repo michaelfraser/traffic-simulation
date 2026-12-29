@@ -1,6 +1,7 @@
 import js from "@eslint/js";
 import prettierConfig from "eslint-config-prettier";
-import perfectionist from "eslint-plugin-perfectionist"; // (Added)
+import { importX } from "eslint-plugin-import-x";
+import perfectionist from "eslint-plugin-perfectionist";
 import { defineConfig } from "eslint/config";
 import globals from "globals";
 import tseslint from "typescript-eslint";
@@ -10,13 +11,14 @@ export default defineConfig([
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
   ...tseslint.configs.stylisticTypeChecked,
-  perfectionist.configs["recommended-natural"], // (Added preset)
+  perfectionist.configs["recommended-natural"],
   prettierConfig,
   {
+    plugins: { "import-x": importX },
     languageOptions: {
-      globals: {
+      globals: { 
         ...globals.browser,
-        ...globals.es2025,
+        ...globals.es2025
       },
       parserOptions: {
         projectService: {
@@ -31,10 +33,26 @@ export default defineConfig([
       // Enforce consistent type imports (keeps bundle size lean for Vite/esbuild)
       "@typescript-eslint/consistent-type-imports": [
         "error",
-        { fixStyle: "inline-type-imports", prefer: "type-imports" },
+        { fixStyle: "separate-type-imports", prefer: "type-imports" },
+      ],
+      "import-x/consistent-type-specifier-style": ["error", "prefer-top-level"],
+      "import-x/no-duplicates": "error",
+      "perfectionist/sort-imports": [
+        "error",
+        {
+          type: "natural",
+          order: "asc",
+          groups: [
+            "type-import",
+            "value-builtin",
+            "value-external",
+            "value-internal",
+            ["value-parent", "value-sibling", "value-index"],
+            "unknown",
+          ],
+        },
       ],
 
-      // Prevent accidental 'any' casting which destroys v8 optimization/inlining in hot loops
       "@typescript-eslint/no-explicit-any": "error",
 
       // Catch floating promises or unawaited asynchronous logic
@@ -51,22 +69,6 @@ export default defineConfig([
 
       // Enforce strict equality to avoid silent type-coercion bugs in physics/math checks
       eqeqeq: ["error", "always"],
-
-      "perfectionist/sort-imports": [
-        "error",
-        {
-          groups: [
-            "type",
-            "builtin",
-            "external",
-            "internal",
-            ["parent", "sibling", "index"],
-            "unknown",
-          ],
-          order: "asc",
-          type: "natural",
-        },
-      ],
     },
   },
   {

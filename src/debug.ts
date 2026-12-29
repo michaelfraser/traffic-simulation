@@ -1,3 +1,5 @@
+import type { ChangeLaneScheduler } from "./cars/car.types";
+import type { ChangeLaneTracker } from "./cars/change-lane-tracker";
 import type { Heading } from "./cars/spawn";
 import type { MapConfig } from "./config";
 import type { Car, MapState, State } from "./state";
@@ -9,6 +11,8 @@ import { toggleAnimation } from "./listeners/menu";
 import { getIntersection } from "./utils/utils";
 
 export interface WindowDebugContext {
+  changeLaneScheduler: ChangeLaneScheduler;
+  changeLaneTracker: ChangeLaneTracker;
   mapConfig: MapConfig;
   mapState: MapState;
   state: State;
@@ -16,20 +20,24 @@ export interface WindowDebugContext {
 
 declare global {
   interface Window {
-    getCars: (angle: Heading, avenueIndex: number, streetIndex: number, range: number) => void;
+    changeLaneScheduler: ChangeLaneScheduler;
+    changeLaneTracker: ChangeLaneTracker;
+    getCars: (heading: Heading, avenueIndex: number, streetIndex: number, range: number) => void;
     state: State;
     toggleAnimation: () => void;
     zoomIn: (scale: number) => void;
   }
 }
 
-export function installDebugTools({ mapConfig, mapState, state }: WindowDebugContext): void {
+export function installDebugTools({ changeLaneScheduler, changeLaneTracker, mapConfig, mapState, state }: WindowDebugContext): void {
   if (!import.meta.env.DEV) {
     return;
   }
   console.log("Installling debug tools");
   window.getCars = getCars;
   window.state = state;
+  window.changeLaneTracker = changeLaneTracker;
+  window.changeLaneScheduler = changeLaneScheduler;
   window.toggleAnimation = toggleAnimation;
   window.zoomIn = (scale: number) => {
     consoleZoomIn(state, mapState, mapConfig, scale);
@@ -95,7 +103,7 @@ function getCars(heading: Heading, avenueIndex: number, streetIndex: number, mar
   const { byPosition, xFrom, xTo, yFrom, yTo } = config;
 
   console.log(`intersection centre x: ${String(ix)}, y:${String(iy)}`);
-  console.log(`range x: ${String(xFrom)}, x:${String(xTo)}, y:${String(yFrom)}, y:${String(yTo)}`);
+  console.log(`range ${String(xFrom)} < x < x:${String(xTo)} and ${String(yFrom)} < y < y:${String(yTo)}`);
 
   return window.state.cars
     .filter((c) => c.x > xFrom && c.x < xTo && c.y > yFrom && c.y < yTo)

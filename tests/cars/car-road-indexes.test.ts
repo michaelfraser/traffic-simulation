@@ -1,10 +1,11 @@
+import type { AngleValue } from "../../src/cars/spawn";
 import type { MapConfig } from "../../src/config";
 import type { Car, State } from "../../src/state";
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { updateCarRoadIndexes } from "../../src/cars/car-road-indexes";
-import { ANGLE, type AngleValue } from "../../src/cars/spawn";
+import { ANGLE } from "../../src/cars/spawn";
 import {
   mockCar as mockCarAlias,
   mockMapConfig as mockMapConfigAlias,

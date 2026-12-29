@@ -2,9 +2,12 @@ import type { MapConfig } from "../config";
 import type { Car, State } from "../state";
 
 import { calculateSpeedAtIntersection } from "../intersection/calculate-speed-at-intersection";
+import { isRandomChoice } from "../utils/utils";
 import { carAheadConstraint } from "./car-ahead-constraint";
 import { checkToStartTurning } from "./check-to-start-turning";
 import { moveCarPosition } from "./move-car-position";
+
+const ONE_PERCENT_INCREASE = 1.01;
 
 export function moveCars(state: State, mapConfig: MapConfig): void {
   state.cars.forEach((car) => {
@@ -12,11 +15,21 @@ export function moveCars(state: State, mapConfig: MapConfig): void {
   });
 }
 
-function moveCar(state: State, mapConfig: MapConfig, car: Car): void {
-  // TODO improve the hack for initial speed updating.
+/** 
+ * A function to increase the speed of slow or stoppped cars.
+ * Also give cars different speeds to vary the traffic flow rates.
+ */
+function adjustSpeed(car: Car): number {
   if (car.speed < 1) {
-    car.speed = 2;
+    return 1 + Math.random() * 1.5;
   }
+  const canIncreaseSpeed = isRandomChoice();
+  return canIncreaseSpeed ? Math.min(2, car.speed * ONE_PERCENT_INCREASE) : car.speed;
+}
+
+function moveCar(state: State, mapConfig: MapConfig, car: Car): void {
+
+  car.speed = adjustSpeed(car);
 
   checkToStartTurning(state, mapConfig, car);
 

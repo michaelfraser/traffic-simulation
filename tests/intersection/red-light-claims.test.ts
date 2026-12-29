@@ -1,15 +1,18 @@
+import type { Intersection, State } from "../../src/state";
+
 import { describe, expect, it } from "vitest";
 
 import { HEADING } from "../../src/cars/spawn";
-import { calculateSpeedAtIntersection, getStopLine } from "../../src/intersection/calculate-speed-at-intersection";
-import { type Intersection, type State, TurningDirection } from "../../src/state";
+import {
+  calculateSpeedAtIntersection,
+  getStopLine,
+} from "../../src/intersection/calculate-speed-at-intersection";
+import { TurningDirection } from "../../src/state";
 import { mockIntersections } from "../cars/mocks";
 import { makeCar } from "../utils";
 
-describe("red light claims", () => {  
-
+describe("red light claims", () => {
   it("releases an unused claim when the light is red", () => {
-
     const intersection: Intersection = {
       ...mockIntersections[0]![0]!,
       claims: [],

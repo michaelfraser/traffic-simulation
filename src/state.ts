@@ -43,6 +43,7 @@ export interface Coordinate {
   y: number;
 }
 
+
 export interface Intersection {
   claims: Claim[];
   // TODO remove x,y below
@@ -128,18 +129,20 @@ export function createInitialTurning(): Turning {
   };
 }
 
-export function createTurningLeft(): Turning {
+export function createTurningLeft(isTurning = false): Turning {
   return {
     ...createInitialTurning(),
     direction: TurningDirection.LEFT,
     isDecisionMade: true,
+    isTurning: isTurning ? true : false,
   };
 }
 
-export function createTurningRight(): Turning {
+export function createTurningRight(isTurning = false): Turning {
   return {
     ...createInitialTurning(),
     direction: TurningDirection.RIGHT,
     isDecisionMade: true,
+    isTurning: isTurning ? true : false,
   };
 }

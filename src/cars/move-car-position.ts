@@ -1,4 +1,6 @@
-import { type Car, type Coordinate, createInitialTurning, type State } from "../state";
+import type { Car, Coordinate, State } from "../state";
+
+import { createInitialTurning } from "../state";
 import { assertTurningDirection, getIntersection, getNewAngle, getSign } from "../utils/utils";
 
 const QUARTER = Math.PI / 2;
@@ -14,7 +16,7 @@ export function moveCarPosition(state: State, car: Car) {
     if (assertTurningDirection(car.turning.direction)) {
       canMoveCarAroundCorner = true;
     } else {
-      throw new Error(`Unexpected turning direction ${car.turning.direction}`)
+      throw new Error(`Unexpected turning direction ${car.turning.direction}`);
     }
   }
 
@@ -29,11 +31,11 @@ export function moveCarPosition(state: State, car: Car) {
   }
 }
 
-function  getEndOfCornerCoordinate(state: State, car: Car): Coordinate {
-
+function getEndOfCornerCoordinate(state: State, car: Car): Coordinate {
   const intersection = getIntersection(state, car.avenueIndex, car.streetIndex);
 
-  const point: Coordinate | undefined = intersection.turningPoints[car.turning.direction]?.[car.angle];
+  const point: Coordinate | undefined =
+    intersection.turningPoints[car.turning.direction]?.[car.angle];
 
   if (point) return point;
 
@@ -41,7 +43,6 @@ function  getEndOfCornerCoordinate(state: State, car: Car): Coordinate {
 }
 
 function moveCarAroundCorner(state: State, car: Car) {
-  
   const turning = car.turning;
 
   const end = getEndOfCornerCoordinate(state, car);
