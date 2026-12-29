@@ -1,5 +1,5 @@
 import type { Heading } from "../cars/spawn";
-import type { AxisPosition, Car, Intersection, State } from "../state";
+import type { Car, Intersection, State } from "../state";
 
 import { IntersectionNotFoundError } from "../errors/errors";
 import { getIntersectionA, isOnAvenue } from "../utils/utils";
