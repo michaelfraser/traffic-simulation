@@ -1,9 +1,10 @@
+import type { CarAhead } from "../../src/cars/find-car-ahead";
 import type { Car, State } from "../../src/state";
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { carAheadConstraint } from "../../src/cars/car-ahead-constraint";
-import { type CarAhead, findCarAhead } from "../../src/cars/find-car-ahead";
+import { findCarAhead } from "../../src/cars/find-car-ahead";
 import { mockCar as defaultMockCar, mockState as defaultMockState } from "./mocks";
 
 vi.mock("../../src/cars/find-car-ahead", () => ({

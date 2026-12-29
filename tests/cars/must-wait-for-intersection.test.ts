@@ -1,17 +1,15 @@
 import type { Claim } from "../../src/intersection/utils";
+import type { Car, Intersection, State } from "../../src/state";
 
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { ANGLE } from "../../src/cars/spawn";
 import { SLOW_SPEED_THRESHOLD } from "../../src/intersection/is-exit-blocked";
-import { APPROACH_DISTANCE, mustWaitForIntersection } from "../../src/intersection/must-wait-for-intersection";
 import {
-  type Car,
-  createTurningRight,
-  type Intersection,
-  type State,
-  TurningDirection,
-} from "../../src/state";
+  APPROACH_DISTANCE,
+  mustWaitForIntersection,
+} from "../../src/intersection/must-wait-for-intersection";
+import { createTurningRight, TurningDirection } from "../../src/state";
 import { makeCar, minX, minY, setId, stoppedCar as stoppedCarDefault } from "../utils";
 import { mockIntersections, mockState } from "./mocks";
 
@@ -33,7 +31,8 @@ const APPROACHING = STOP_LINE + 30;
 /** Far from the intersection stop line */
 const FAR = APPROACH_DISTANCE + 20;
 
-const stoppedCar = (alongRearGap: number, o?: Partial<Car>) => stoppedCarDefault(INTERSECTION, alongRearGap, o);
+const stoppedCar = (alongRearGap: number, o?: Partial<Car>) =>
+  stoppedCarDefault(INTERSECTION, alongRearGap, o);
 
 /** frontGap = distance from the car's front bumper to the box edge it's approaching. */
 const eastbound = (frontGap: number, o: Partial<Car> = {}) =>

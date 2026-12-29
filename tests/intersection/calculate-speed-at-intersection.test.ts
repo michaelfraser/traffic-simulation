@@ -1,10 +1,11 @@
+import type {Car, Intersection, State} from "../../src/state";
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { HEADING } from "../../src/cars/spawn";
 import { calculateSpeedAtIntersection } from "../../src/intersection/calculate-speed-at-intersection";
 import { mustWaitForIntersection } from "../../src/intersection/must-wait-for-intersection";
 import { applyStopLineConstraint } from "../../src/intersection/stop-line-constraint";
-import { type Car, type Intersection, type State } from "../../src/state";
 import {
   mockCar as mockCarDefault,
   mockIntersections,

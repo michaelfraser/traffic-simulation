@@ -3,8 +3,7 @@ import type { MapState, State } from "../state";
 
 import { ANGLE } from "../cars/spawn";
 import { COLOURS } from "../config";
-import { isOnAvenue, isTravellingEast } from "../utils/utils";
-import { isAvenueTrafficLightGreen } from "../utils/utils";
+import { isAvenueTrafficLightGreen, isOnAvenue, isTravellingEast } from "../utils/utils";
 
 const BULB_RADIUS = 3;
 
