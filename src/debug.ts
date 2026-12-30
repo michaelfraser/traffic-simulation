@@ -13,6 +13,7 @@ import { getIntersection } from "./utils/utils";
 export interface WindowDebugContext {
   changeLaneScheduler: ChangeLaneScheduler;
   changeLaneTracker: ChangeLaneTracker;
+  frameCount: number;
   mapConfig: MapConfig;
   mapState: MapState;
   state: State;
@@ -22,6 +23,7 @@ declare global {
   interface Window {
     changeLaneScheduler: ChangeLaneScheduler;
     changeLaneTracker: ChangeLaneTracker;
+    frameCount: number;
     getCars: (heading: Heading, avenueIndex: number, streetIndex: number, range: number) => void;
     state: State;
     toggleAnimation: () => void;
@@ -29,13 +31,14 @@ declare global {
   }
 }
 
-export function installDebugTools({ changeLaneScheduler, changeLaneTracker, mapConfig, mapState, state }: WindowDebugContext): void {
+export function installDebugTools({ changeLaneScheduler, changeLaneTracker, frameCount, mapConfig, mapState, state }: WindowDebugContext): void {
   if (!import.meta.env.DEV) {
     return;
   }
   console.log("Installling debug tools");
   window.getCars = getCars;
   window.state = state;
+  window.frameCount = frameCount;
   window.changeLaneTracker = changeLaneTracker;
   window.changeLaneScheduler = changeLaneScheduler;
   window.toggleAnimation = toggleAnimation;
