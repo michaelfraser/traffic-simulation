@@ -11,6 +11,7 @@ import { ANGLE } from "../../src/cars/spawn";
 import { IntersectionNotFoundError } from "../../src/errors/errors";
 import { TurningDirection } from "../../src/state";
 import { isOnAvenue } from "../../src/utils/utils";
+import { mockRandom } from "../utils";
 import { mockCar, mockIntersections, mockMapConfig, mockState } from "./mocks";
 
 vi.mock("../../src/cars/lane-centre-position", () => ({
@@ -209,8 +210,8 @@ describe("updateCarDirections", () => {
       const initialDirection = car.turning.direction;
       state.cars = [car];
 
-      const randomSpy = vi.spyOn(Math, "random");
-      testCase.randomValues.forEach((value) => randomSpy.mockReturnValueOnce(value));
+      const randomSpy = mockRandom(testCase.randomValues);
+      
 
       updateCarDirections(state, mapConfig, changeLaneScheduler);
 

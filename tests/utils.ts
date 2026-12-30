@@ -1,5 +1,8 @@
 import type { Car, Intersection } from "../src/state";
 
+import { vi } from "vitest";
+
+import { setRandomSource } from "../src/utils/random";
 import { mockCar } from "./cars/mocks";
 
 let nextId = 0;
@@ -25,3 +28,18 @@ export function stoppedCar(intersection: Intersection, alongRearGap: number, o: 
 export const minX = (i: Intersection) => i.x - i.width / 2;
 export const minY = (i: Intersection) => i.y - i.height / 2;
 const maxX = (i: Intersection) => i.x + i.width / 2;
+
+export function mockRandom(values: number[], fallback = 0.5) {
+  const remainingValues = [...values];
+  const randomSpy = vi.fn(() => remainingValues.shift() ?? fallback);
+
+  setRandomSource(randomSpy);
+  return randomSpy;
+}
+
+export function mockRandomAlways(value: number) {
+  const randomSpy = vi.fn(() => value);
+
+  setRandomSource(randomSpy);
+  return randomSpy;
+}
