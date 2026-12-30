@@ -8,7 +8,6 @@ import { carAheadConstraint } from "../../src/cars/car-ahead-constraint";
 import { moveCars } from "../../src/cars/move-cars";
 import { ANGLE } from "../../src/cars/spawn";
 import { calculateSpeedAtIntersection } from "../../src/intersection/calculate-speed-at-intersection";
-import { setRandomSource } from "../../src/utils/random";
 import {
   mockCar as mockCarDefault,
   mockMapConfig as mockMapConfigDefault,
