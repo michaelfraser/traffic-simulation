@@ -3,6 +3,7 @@ import type { MapState, State } from "./state";
 
 import { createChangeLaneScheduler } from "./cars/change-lane-scheduler";
 import { ChangeLaneTracker } from "./cars/change-lane-tracker";
+import { getSeedCars } from "./cars/seed";
 import { mapConfig } from "./config";
 import { installDebugTools } from "./debug";
 import { renderFrame } from "./draw/draw";
@@ -134,6 +135,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   initListeners(state, mapState, mapConfig);
   setupCanvas(state, mapState, mapConfig);
+  state.cars = getSeedCars(state);
 
   if (import.meta.env.DEV) {
     installDebugTools({ changeLaneScheduler, changeLaneTracker, frameCount, mapConfig, mapState, state });
