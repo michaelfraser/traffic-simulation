@@ -13,6 +13,7 @@ import {
   mockMapConfig as mockMapConfigDefault,
   mockState as mockStateDefault,
 } from "../cars/mocks";
+import { mockRandom } from "../utils";
 
 vi.mock("../../src/cars/car-ahead-constraint", () => ({
   carAheadConstraint: vi.fn(),
@@ -164,11 +165,14 @@ describe("Move Cars", () => {
       });
       vi.mocked(carAheadConstraint).mockReturnValue(followSpeed);
 
+      const values: number[] = [];
       if (initialSpeed < 1) {
-        vi.spyOn(Math, "random").mockReturnValueOnce(0.7);
+        values.push(0.7);
       } else {
-        vi.spyOn(Math, "random").mockReturnValueOnce(increaseSpeed ? 0.25 : 0.75);
+        values.push(increaseSpeed ? 0.25 : 0.75);
       }
+
+      const randomSpy = mockRandom(values);
 
       const car = createCar({
         angle,
@@ -185,6 +189,7 @@ describe("Move Cars", () => {
 
       expect(observedCarSpeed).toBe(expectedSpeedDuringCalc);
       expect(calculateSpeedAtIntersection).toHaveBeenCalledTimes(1);
+      expect(randomSpy).toHaveBeenCalledTimes(values.length);
       expect(carAheadConstraint).toHaveBeenCalledTimes(1);
       expect(updatedCar.speed).toBe(expectedFinalSpeed);
       expect(updatedCar.x).toBe(expectedX);

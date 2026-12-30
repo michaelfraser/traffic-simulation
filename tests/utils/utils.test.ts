@@ -1,6 +1,7 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { getRandomRoad } from "../../src/utils/utils";
+import { mockRandom } from "../utils";
 
 describe("Utils", () => {
   it("should throw an error when avenue array is empty", () => {
@@ -16,7 +17,7 @@ describe("Utils", () => {
   });
 
   it("should return road info when street array is not empty", () => {
-    vi.spyOn(Math, "random").mockReturnValue(0.4);
+    mockRandom([0.4]);
 
     const randomAvenue = getRandomRoad(new Float32Array([1, 2, 3, 4, 5]));
 
@@ -24,7 +25,7 @@ describe("Utils", () => {
   });
 
   it("should return road info when street array is not empty", () => {
-    vi.spyOn(Math, "random").mockReturnValue(0.2);
+    mockRandom([0.2]);
 
     const randomStreet = getRandomRoad(new Float32Array([1, 2, 3, 4, 5]));
 

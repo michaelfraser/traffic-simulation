@@ -75,6 +75,8 @@ export interface State {
   intersections: Intersection[][];
   lightPhase: number; // 0 or 1, representing the alternating phase
   lightTimer: number;
+  nextCarId: number;
+  stepsUntilSpawn: number;
   streetsY: Float32Array;
 }
 
@@ -115,6 +117,8 @@ export const state: State = {
   intersections: [],
   lightPhase: 0,
   lightTimer: 0,
+  nextCarId: 0,
+  stepsUntilSpawn: 0,
   streetsY: new Float32Array(),
 };
 

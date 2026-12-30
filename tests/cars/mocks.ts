@@ -11,6 +11,8 @@ export const mockState: State = {
   intersections: [],
   lightPhase: 0,
   lightTimer: 0,
+  nextCarId: 0,
+  stepsUntilSpawn: 0,
   streetsY: new Float32Array([100, 200, 300]),
 };
 

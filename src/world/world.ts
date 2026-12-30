@@ -1,6 +1,7 @@
 import type { MapConfig } from "../config";
 import type { Intersection, State } from "../state";
 
+import { random } from "../utils/random";
 import { generateAxisPositions } from "./generate-axis-positions";
 import { generateTurningPoints } from "./generate-turning-points";
 
@@ -19,7 +20,7 @@ export function createIntersections(state: State, mapConfig: MapConfig): void {
         height: mapConfig.streetWidth,
         isAvenueGreen: (a + s) % 2 === 0,
         stopLine: axisPositions.stopline,
-        timer: Math.floor(Math.random() * 300),
+        timer: Math.floor(random() * 300),
         turningPoints: generateTurningPoints(x, y, mapConfig.avenueWidth, mapConfig.streetWidth),
         turnZone: axisPositions.turnzone,
         width: mapConfig.avenueWidth,

@@ -4,6 +4,7 @@ import type { Car, Intersection, State } from "../state";
 import { HEADING } from "../cars/spawn";
 import { IntersectionNotFoundError } from "../errors/errors";
 import { TurningDirection } from "../state";
+import { random } from "./random";
 
 export type CarId = Car["id"];
 
@@ -39,7 +40,7 @@ export function getNewAngle(
 }
 
 export function getRandomRoad(roads: Float32Array): Road {
-  const randomIndex = Math.floor(Math.random() * roads.length);
+  const randomIndex = Math.floor(random() * roads.length);
   const value = getRoadValue(roads, randomIndex);
 
   return { index: randomIndex, value: value };
@@ -78,7 +79,7 @@ export function isPositiveDirection(angle: Heading): boolean {
 }
 
 export function isRandomChoice(): boolean {
-  return Math.random() < 0.5;
+  return random() < 0.5;
 }
 
 /** Is the direction of traffic on street (index) flowing east */

@@ -3,7 +3,9 @@ import type { State } from "../../src/state";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { __testResetSpawnTimer, ANGLE, spawnCars } from "../../src/cars/spawn";
+import { ANGLE, spawnCars } from "../../src/cars/spawn";
+import { seedRandom } from "../../src/utils/random";
+import { mockRandom } from "../utils";
 import { mockCar, mockIntersections, mockMapConfig as mockMapConfigAlias, mockState as mockStateAlias } from "./mocks";
 
 interface SpawnCase {
@@ -84,26 +86,25 @@ describe("spawnCars", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockMapConfig = { ...mockMapConfigAlias };
-    mockState = { ...mockStateAlias, cars: [], intersections: mockIntersections };
+    mockState =  { ...structuredClone(mockStateAlias), intersections: mockIntersections };
+    seedRandom(42);
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
   });
   it("should respect spawn timer throttling and skip spawning when timer is below interval", () => {
-    __testResetSpawnTimer();
 
-    // 1st call: spawnTimer starts at 8 -> increments to 9 (>= 8), spawns cars, resets timer to 0
+    // 1st call: stepsUntilSpawn starts at 0, spawns cars, resets timer to 8
     spawnCars(mockState, mockMapConfig, 1);
     expect(mockState.cars.length).toBe(1);
-    
-    // 2nd call immediately: spawnTimer is 0 -> increments to 1 (< 8), skips spawn
+
+    // 2nd call immediately: stepsUntilSpawn is 8 -> decrements to 8 (>0), skips spawn
     spawnCars(mockState, mockMapConfig, 1);
     expect(mockState.cars.length).toBe(1);
   });
 
   it("should trigger overpopulation warning and skip spawning if MAX_CARS is exceeded", () => {
-    __testResetSpawnTimer();
 
     mockState.cars = Array.from({ length: 400 }, () => mockCar);
 
@@ -113,10 +114,8 @@ describe("spawnCars", () => {
   });
 
   it.each(cases)("spawns a $direction car", ({ colour, direction, expected, randoms }) => {
-    const random = vi.spyOn(Math, "random");
-    randoms.forEach((value) => random.mockReturnValueOnce(value));
-
-    __testResetSpawnTimer();
+    mockRandom(randoms);
+    
     spawnCars(mockState, mockMapConfig, 1);
 
     expect(mockState.cars).toHaveLength(1);

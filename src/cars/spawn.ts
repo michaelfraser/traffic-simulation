@@ -2,6 +2,7 @@ import type { MapConfig } from "../config";
 import type { State } from "../state";
 
 import { createInitialTurning } from "../state";
+import { random } from "../utils/random";
 import { getIntersection, getRandomRoad, isRandomChoice, isTravellingEast } from "../utils/utils";
 import { getCarLane } from "./lane-centre-position";
 
@@ -75,10 +76,6 @@ const AVENUE_SUB_LANE_OFFSET = CAR_SPECS.width;
 
 const DEFAULT_DESTINATION: GridIndices = { avenueIndex: 5, streetIndex: 5 };
 
-// Starts at SPAWN_INTERVAL so the very first call to `spawnCars` spawns immediately.
-let spawnTimer = SPAWN_INTERVAL;
-let nextCarId = 0;
-
 interface AxisSpec {
   /** Map extent in the direction of travel. */
   alongRange: (mapConfig: MapConfig) => [min: number, max: number];
@@ -92,14 +89,6 @@ interface AxisSpec {
   pickRoad: (state: State) => Road;
   toGrid: (roadIndex: number, crossIndex: number) => GridIndices;
   toXY: (along: number, across: number) => { x: number; y: number };
-}
-
-export function __testResetCarId(value = 0): void {
-  nextCarId = value;
-}
-
-export function __testResetSpawnTimer(value = SPAWN_INTERVAL): void {
-  spawnTimer = value;
 }
 
 const AXES: Record<Axis, AxisSpec> = {
@@ -135,9 +124,11 @@ export function spawnCars(
   mapConfig: MapConfig,
   numberOfCars: number = NUMBER_OF_CARS_TO_SPAWN
 ): void {
-  spawnTimer++;
-  if (spawnTimer < SPAWN_INTERVAL) return;
-  spawnTimer = 0;
+  state.stepsUntilSpawn--;
+  if (state.stepsUntilSpawn > 0) {
+    return;
+  }
+  state.stepsUntilSpawn = SPAWN_INTERVAL;
 
   const capacity = Math.max(0, MAX_CARS - state.cars.length);
   const count = Math.min(numberOfCars, capacity);
@@ -155,14 +146,14 @@ export function spawnCars(
   }
 }
 
-function createCar(spawnProps: SpawnProps): Car {
+function createCar(state: State, spawnProps: SpawnProps): Car {
   return {
-    id: nextCarId++,
+    id: state.nextCarId++,
     laneIndex: -1,
     turning: createInitialTurning(),
     ...spawnProps,
     ...CAR_SPECS,
-    speed: 1 + Math.random(),
+    speed: 1 + random(),
   };
 }
 
@@ -214,7 +205,7 @@ function trySpawnCar(state: State, mapConfig: MapConfig): Car | null {
     if (overlapsExistingCar(state.cars, props.x, props.y)) {
       continue;
     }
-    return createCar(props);
+    return createCar(state, props);
   }
   return null;
 }

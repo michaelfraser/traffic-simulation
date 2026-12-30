@@ -2,6 +2,7 @@ import type { MapConfig } from "../config";
 import type { Car, State } from "../state";
 
 import { calculateSpeedAtIntersection } from "../intersection/calculate-speed-at-intersection";
+import { random } from "../utils/random";
 import { isRandomChoice } from "../utils/utils";
 import { carAheadConstraint } from "./car-ahead-constraint";
 import { checkToStartTurning } from "./check-to-start-turning";
@@ -21,7 +22,7 @@ export function moveCars(state: State, mapConfig: MapConfig): void {
  */
 function adjustSpeed(car: Car): number {
   if (car.speed < 1) {
-    return 1 + Math.random() * 1.5;
+    return 1 + random() * 1.5;
   }
   const canIncreaseSpeed = isRandomChoice();
   return canIncreaseSpeed ? Math.min(2, car.speed * ONE_PERCENT_INCREASE) : car.speed;
