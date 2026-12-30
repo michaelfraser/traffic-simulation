@@ -1,14 +1,12 @@
-import type { Car } from "../state";
+import type { Car, State } from "../state";
 
 import { LANE_HALF_WIDTH, mapConfig } from "../config";
-import { createInitialTurning, state, TurningDirection } from "../state";
+import { createInitialTurning, TurningDirection } from "../state";
 import { getIntersection } from "../utils/utils";
 import { getCarLane } from "./lane-centre-position";
 import { ANGLE } from "./spawn";
 
-let id = 0;
-
-export function getSeedCars(): Car[] {
+export function getSeedCars(state: State): Car[] {
   const cars = [];
   const LEFT = TurningDirection.LEFT;
   const RIGHT = TurningDirection.RIGHT;
@@ -19,7 +17,7 @@ export function getSeedCars(): Car[] {
     avenueIndex: 0,
     colour: "#ef4444",
     destination: { avenueIndex: 5, streetIndex: 5 },
-    id,
+    id: state.nextCarId++,
     laneIndex: -1,
     length: 8,
     speed: 2,
@@ -48,32 +46,39 @@ export function getSeedCars(): Car[] {
     avenueIndex: 5,
     streetIndex: 0,
     x: 920,
-    y: 66,
+    y: getIntersection(state, 5, 0).y + LANE_HALF_WIDTH,
   };
 
-  cars.push(createCar({ ...streetEastCar }, DEFAULT));
+  cars.push(createCar(state, { ...streetEastCar, speed: 1.1, x: 60 }, undefined));
+  cars.push(createCar(state, { ...streetEastCar, speed: 1.1, x: 50 }, undefined));
+  cars.push(createCar(state, { ...streetEastCar, x: 40 }, undefined));
+  cars.push(createCar(state, { ...streetEastCar, x: 30 }, undefined));
+  cars.push(createCar(state, { ...streetEastCar, x: 20 }, undefined));
+  cars.push(createCar(state, { ...streetEastCar, x: 10 }, DEFAULT));
+  cars.push(createCar(state, { ...streetEastCar, x: 0 }, LEFT));
 
-  cars.push(createCar({ ...streetEastCar, speed: 5, x: 10 }, LEFT));
-  cars.push(createCar({ ...streetEastCar, x: 0 }, RIGHT));
-  cars.push(createCar({ ...streetWestCar }, RIGHT));
-  cars.push(createCar({ ...streetWestCar, y: 56 }, RIGHT));
+  cars.push(createCar(state, { ...streetWestCar }, RIGHT));
+  cars.push(createCar(state, { ...streetWestCar, x: 910 }, RIGHT));
 
-  cars.push(createCar({ ...avenueNorthCar }, undefined));
-  cars.push(createCar({ ...avenueNorthCar, streetIndex: 1, x: 234, y: 100 }, RIGHT));
+  cars.push(createCar(state, { ...avenueNorthCar }, undefined));
+  cars.push(createCar(state, { ...avenueNorthCar, streetIndex: 1, x: 234, y: 100 }, RIGHT));
 
-  cars.push(createCar({ ...avenueSouthCar, streetIndex: 4 }, RIGHT));
-  cars.push(createCar({ ...avenueSouthCar, streetIndex: 3, x: 215 }, RIGHT));
+  cars.push(createCar(state, { ...avenueSouthCar, streetIndex: 4 }, RIGHT));
+  cars.push(createCar(state, { ...avenueSouthCar, streetIndex: 3, x: 215 }, RIGHT));
 
   return cars;
 }
 
-function createCar(car: Car, turnDirection: TurningDirection | undefined) {
+function createCar(
+  state: State,
+  car: Car,
+  turnDirection: TurningDirection | undefined
+) {
   let turning = { ...car.turning, isDecisionMade: true };
   const turningLeft = { ...turning, direction: TurningDirection.LEFT };
   const turningRight = { ...turning, direction: TurningDirection.RIGHT };
 
-
- if (turnDirection === TurningDirection.LEFT) {
+  if (turnDirection === TurningDirection.LEFT) {
     turning = { ...turningLeft };
   } else if (turnDirection === TurningDirection.RIGHT) {
     turning = { ...turningRight };
@@ -89,7 +94,7 @@ function createCar(car: Car, turnDirection: TurningDirection | undefined) {
 
   return {
     ...car,
-    id: ++id,
+    id: state.nextCarId++,
     laneIndex: laneIndex,
     turning: { ...turning },
   };
