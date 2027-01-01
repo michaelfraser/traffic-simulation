@@ -193,4 +193,14 @@ describe("stepLaneChanges", () => {
 
     expect(pruneDespawnedCars).toHaveBeenCalledWith(mockState, scheduler);
   });
+
+  it("does not initiate a lane change when a car is turning", () => {
+    const _lead = spawn(makeCar({ laneIndex: 0, speed: 5, x: 10, y: 0 }));
+    const car = spawn(makeCar({ laneIndex: 0, speed: 15, turning: createTurningLeft(), x: 0, y: 0 }));
+
+    sut();
+
+    expect(scheduler.activeByCarId.has(car.id)).toBe(false);
+    expect(car.laneIndex).toBe(0);
+  });
 });
