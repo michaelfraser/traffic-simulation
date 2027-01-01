@@ -3,7 +3,7 @@ import type { ChangeLaneScheduler, LaneDeltaByHeading } from "./car.types";
 import type { ChangeLaneTracker } from "./change-lane-tracker";
 
 import { HeadingNotFoundError } from "../errors/errors";
-import { getIntersectionA } from "../utils/utils";
+import { assertTurningDirection, getIntersectionA } from "../utils/utils";
 import { pruneDespawnedCars } from "./change-lane-scheduler";
 import { findCarAhead } from "./find-car-ahead";
 import { getLaneCentrePosition } from "./lane-centre-position";
@@ -39,7 +39,7 @@ export function stepLaneChanges(
 
   for (const [carId, active] of scheduler.activeByCarId) {
     const car = state.carsById.get(carId);
-    if (!car || car.turning.isTurning) {
+    if (!car || car.turning.isTurning || assertTurningDirection(car.turning.direction)) {
       scheduler.activeByCarId.delete(carId);
       continue;
     }
@@ -67,7 +67,7 @@ export function stepLaneChanges(
   for (let i = 0; i < budget; i++) {
     const index = (scheduler.evalCursor + i) % carCount;
     const car = state.cars[index];
-    if (!car || car.turning.isTurning) continue;
+    if (!car || car.turning.isTurning || assertTurningDirection(car.turning.direction)) continue;
     if (scheduler.activeByCarId.has(car.id)) continue;
     if (car.speed === 0) continue;
 
